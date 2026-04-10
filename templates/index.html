@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>NutriPlan AI — Personalized Diet Planner</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+<style>
+/* ====================================================
+   LANDING PAGE STYLES (scoped to body.home)
+   ==================================================== */
+
+body.home {
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #0d2118;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* animated bg */
+body.home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 25%, rgba(30,100,60,0.7) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(20,80,45,0.6) 0%, transparent 50%),
+    #0d2118;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- TICKER ---- */
+.ticker-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  background: rgba(13,33,24,0.95);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+}
+
+.ticker-track {
+  display: flex;
+  gap: 0;
+  animation: ticker 28s linear infinite;
+  white-space: nowrap;
+}
+
+.ticker-item {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ticker-item span { color: #43c97a; }
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---- NAVBAR ---- */
+.lp-nav {
+  position: fixed;
+  top: 36px; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 48px;
+  background: rgba(13,33,24,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.lp-nav-logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+}
+
+.lp-nav-logo em { font-style: normal; color: #43c97a; }
+
+.lp-nav-pills {
+  display: flex;
+  gap: 10px;
+}
+
+.lp-nav-pill {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+}
+
+/* ---- PAGE WRAPPER ---- */
+.lp-page {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ---- HERO ---- */
+.lp-hero {
+  width: 100%;
+  min-height: 100vh;
+  padding-top: 90px;
+  display: flex;
+  align-items: stretch;
+}
+
+.lp-hero-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 48px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* LEFT */
+.lp-left {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.lp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(67,201,122,0.12);
+  border: 1px solid rgba(67,201,122,0.3);
+  color: #a8e6bf;
+  padding: 7px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.lp-badge::before {
+  content: "";
+  width: 7px; height: 7px;
+  background: #43c97a;
+  border-radius: 50%;
+  animation: blink 1.5s ease infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+.lp-title {
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin: 0;
+}
+
+.lp-title .t-white  { color: #fff; display: block; }
+.lp-title .t-ghost  { color: rgba(255,255,255,0.18); display: block; }
+.lp-title .t-green  {
+  display: block;
+  background: linear-gradient(90deg, #43c97a, #a8ffcb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.lp-title .t-divider {
+  display: block;
+  width: 56px;
+  height: 3px;
+  background: linear-gradient(90deg, #f9c846, #ff6b6b);
+  border-radius: 2px;
+  margin: 10px 0;
+}
+
+.lp-desc {
+  font-size: 15px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.58);
+  max-width: 440px;
+  margin: 0;
+}
+
+.lp-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lp-feat {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lp-feat-icon { font-size: 20px; flex-shrink: 0; }
+
+.lp-feat-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.lp-feat-text span {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+}
+
+.lp-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 4px;
+}
+
+.lp-stat strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 800;
+  color: #43c97a;
+  line-height: 1;
+}
+
+.lp-stat span {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.lp-stat-div {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.1);
+}
+
+/* RIGHT — FORM CARD */
+.lp-right {
+  min-width: 0;
+  width: 100%;
+}
+
+.lp-form-card {
+  background: rgba(255,255,255,0.93);
+  border-radius: 24px;
+  padding: 30px 26px;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.4);
+  color: #0f2318;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.lp-form-card::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 25.5px;
+  background: linear-gradient(135deg, #43c97a55, #f9c84633, #43c97a22);
+  z-index: -1;
+}
+
+.lp-form-head { text-align: center; margin-bottom: 22px; }
+.lp-form-head h2 { font-size: 22px; font-weight: 800; color: #0f2318; letter-spacing: -0.5px; }
+.lp-form-head p  { font-size: 13px; color: #6aab82; font-weight: 500; margin-top: 3px; }
+
+/* form rows */
+.lp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.lp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lp-field label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #2e5c3f;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.lp-field input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 2px solid #ddeee4;
+  background: #f5fbf7;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f2318;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.lp-field input:focus {
+  border-color: #43c97a;
+  background: #f0faf4;
+  box-shadow: 0 0 0 3px rgba(67,201,122,0.15);
+}
+
+.lp-field input.input-error   { border-color: #ef4444 !important; background: #fff5f5 !important; }
+.lp-field input.input-success { border-color: #22c55e !important; background: #f0faf4 !important; }
+
+.field-error {
+  font-size: 11px;
+  color: #ef4444;
+  font-weight: 600;
+  display: none;
+}
+
+/* dropdowns inside form card */
+.lp-form-card .custom-select { position: relative; width: 100%; }
+
+.lp-form-card .select-selected {
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 2px solid #ddeee4;
+  background: #f5fbf7;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a7c5f;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lp-form-card .select-selected::after {
+  content: "▾";
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #6aab82;
+  transition: transform 0.2s;
+}
+
+.lp-form-card .custom-select.active .select-selected {
+  border-color: #43c97a;
+  background: #f0faf4;
+  box-shadow: 0 0 0 3px rgba(67,201,122,0.15);
+}
+
+.lp-form-card .custom-select.active .select-selected::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.lp-form-card .select-items {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0; right: 0;
+  background: #fff;
+  border-radius: 12px;
+  border: 2px solid #ddeee4;
+  overflow: hidden;
+  display: none;
+  z-index: 9999;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+.lp-form-card .custom-select.active .select-items { display: block; }
+
+.lp-form-card .select-items div {
+  padding: 11px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0f2318;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.lp-form-card .select-items div:hover { background: rgba(67,201,122,0.1); color: #1a6e3c; }
+
+/* submit button */
+#submitBtn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 13px;
+  border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #1e6b40, #43c97a);
+  color: #fff;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 4px 18px rgba(67,201,122,0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+#submitBtn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(67,201,122,0.55);
+}
+
+#submitBtn:disabled {
+  background: #c8e6d0;
+  color: #7faa8a;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+#submitBtn .spinner {
+  display: inline-block;
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  margin-right: 7px;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.lp-form-trust {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.lp-form-trust span {
+  font-size: 11px;
+  color: #8ab89a;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lp-error-box {
+  background: #fff0f0;
+  border: 1.5px solid #fecaca;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #dc2626;
+  margin-bottom: 16px;
+}
+
+/* ---- HOW IT WORKS ---- */
+.lp-how {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding: 80px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.lp-section-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 48px;
+}
+
+.lp-section-title::after {
+  content: "";
+  display: block;
+  width: 48px; height: 3px;
+  background: linear-gradient(90deg, #43c97a, #f9c846);
+  border-radius: 2px;
+  margin: 10px auto 0;
+}
+
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.lp-step {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 26px 20px;
+  text-align: center;
+  transition: transform 0.25s, background 0.25s;
+}
+
+.lp-step:hover {
+  transform: translateY(-7px);
+  background: rgba(255,255,255,0.09);
+}
+
+.lp-step-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: #43c97a;
+  letter-spacing: 1px;
+  opacity: 0.6;
+  margin-bottom: 10px;
+}
+
+.lp-step-icon { font-size: 32px; margin-bottom: 12px; }
+.lp-step h3   { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.lp-step p    { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+/* ---- FOOTER ---- */
+.lp-footer {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 32px 48px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.35);
+  font-size: 12px;
+}
+
+.lp-footer-logo {
+  font-size: 16px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 6px;
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 900px) {
+  .lp-hero-inner {
+    grid-template-columns: 1fr;
+    padding: 30px 24px;
+    gap: 32px;
+  }
+  .lp-title { font-size: 36px; }
+  .lp-nav   { padding: 12px 20px; }
+  .lp-nav-pills { display: none; }
+  .lp-how   { padding: 50px 24px; }
+  .lp-steps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .lp-row   { grid-template-columns: 1fr; }
+  .lp-steps { grid-template-columns: 1fr; }
+  .lp-features { grid-template-columns: 1fr; }
+  .lp-title { font-size: 30px; letter-spacing: -1px; }
+}
+
+/* ---- PAGE TRANSITION ---- */
+body.home {
+  transition: opacity 0.4s ease;
+}
+body.home.fade-out {
+  opacity: 0;
+}
+
+
+/* ============================================================
+   SCROLL & ENTRANCE ANIMATIONS
+   ============================================================ */
+
+/* --- Hero left: slide in from left --- */
+.lp-badge    { animation: slideRight 0.6s ease 0.1s both; }
+.lp-title    { animation: slideRight 0.7s ease 0.2s both; }
+.lp-desc     { animation: slideRight 0.7s ease 0.3s both; }
+.lp-features { animation: slideRight 0.7s ease 0.4s both; }
+.lp-stats    { animation: slideRight 0.7s ease 0.5s both; }
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* --- Hero right: slide in from right --- */
+.lp-right { animation: slideLeft 0.8s ease 0.2s both; }
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* --- Navbar: slide down --- */
+.lp-nav { animation: slideDown 0.5s ease both; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Ticker: fade in --- */
+.ticker-wrap { animation: fadeIn 0.4s ease both; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* --- Scroll reveal base --- */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.scroll-reveal.slide-left {
+  transform: translateX(-40px);
+}
+
+.scroll-reveal.slide-right {
+  transform: translateX(40px);
+}
+
+.scroll-reveal.scale-up {
+  transform: scale(0.92);
+}
+
+.scroll-reveal.visible {
+  opacity: 1;
+  transform: translateY(0) translateX(0) scale(1);
+}
+
+/* --- Step cards: staggered delays --- */
+.lp-step:nth-child(1) { transition-delay: 0s; }
+.lp-step:nth-child(2) { transition-delay: 0.12s; }
+.lp-step:nth-child(3) { transition-delay: 0.24s; }
+.lp-step:nth-child(4) { transition-delay: 0.36s; }
+
+/* --- Feature cards hover lift --- */
+.lp-feat {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.lp-feat:hover {
+  transform: translateY(-4px) scale(1.02);
+  background: rgba(255,255,255,0.1) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+/* --- Nav pill hover --- */
+.lp-nav-pill {
+  transition: background 0.2s, transform 0.2s;
+  cursor: default;
+}
+
+.lp-nav-pill:hover {
+  background: rgba(255,255,255,0.13);
+  transform: translateY(-2px);
+}
+
+/* --- Stat number count-up visual pulse --- */
+.lp-stat strong {
+  display: block;
+  animation: statPop 0.6s ease both;
+}
+
+@keyframes statPop {
+  0%   { transform: scale(0.8); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.lp-stat:nth-child(1) strong { animation-delay: 0.5s; }
+.lp-stat:nth-child(3) strong { animation-delay: 0.65s; }
+.lp-stat:nth-child(5) strong { animation-delay: 0.8s; }
+
+/* --- How section title slide up --- */
+.lp-section-title {
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* --- Step card hover glow --- */
+.lp-step {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-step::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(67,201,122,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lp-step:hover {
+  transform: translateY(-10px) scale(1.02);
+  background: rgba(255,255,255,0.1) !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+}
+
+.lp-step:hover::after { opacity: 1; }
+
+/* --- Form card entrance shimmer --- */
+.lp-form-card {
+  animation: slideLeft 0.8s ease 0.2s both;
+}
+
+/* --- Form field focus ring animation --- */
+.lp-field input:focus,
+.lp-form-card .custom-select.active .select-selected {
+  animation: focusRing 0.3s ease;
+}
+
+@keyframes focusRing {
+  0%   { box-shadow: 0 0 0 0 rgba(67,201,122,0.4); }
+  100% { box-shadow: 0 0 0 4px rgba(67,201,122,0.15); }
+}
+
+/* --- Submit button ripple --- */
+#submitBtn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* --- Trust badges bounce in --- */
+.lp-form-trust span {
+  animation: bounceFade 0.5s ease both;
+}
+.lp-form-trust span:nth-child(1) { animation-delay: 0.8s; }
+.lp-form-trust span:nth-child(2) { animation-delay: 0.95s; }
+.lp-form-trust span:nth-child(3) { animation-delay: 1.1s; }
+
+@keyframes bounceFade {
+  0%   { opacity: 0; transform: translateY(10px); }
+  60%  { transform: translateY(-3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Floating orb pulse on bg --- */
+body.home::after {
+  content: "";
+  position: fixed;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(67,201,122,0.06) 0%, transparent 70%);
+  bottom: 10%;
+  right: 5%;
+  animation: orbFloat 8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes orbFloat {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-30px) scale(1.1); }
+}
+
+
+
+
+</style>
+
+</head>
+
+<body class="home">
+
+<!-- FOOD TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="lp-nav">
+  <div class="lp-nav-logo">🥗 NutriPlan <em>AI</em></div>
+  <div class="lp-nav-pills">
+    <div class="lp-nav-pill">IN Indian Meals Dataset</div>
+    <div class="lp-nav-pill">⚡ Instant Results</div>
+    <div class="lp-nav-pill">🎓 BCA ML Project</div>
+  </div>
+</nav>
+
+<div class="lp-page">
+
+  <!-- HERO -->
+  <section class="lp-hero">
+    <div class="lp-hero-inner">
+
+      <!-- LEFT -->
+      <div class="lp-left">
+
+        <div class="lp-badge">AI-Powered Nutrition Intelligence</div>
+
+        <h1 class="lp-title">
+          <span class="t-white">Your Perfect</span>
+          <span class="t-ghost">Diet Plan,</span>
+          <span class="t-divider"></span>
+          <span class="t-green">Personalised.</span>
+        </h1>
+
+        <p class="lp-desc">
+          Enter your body stats and goals — our model calculates your BMI, BMR, daily calorie needs and builds a full Indian meal plan tailored just for you.
+        </p>
+
+        <div class="lp-features">
+          <div class="lp-feat">
+            <div class="lp-feat-icon">📊</div>
+            <div class="lp-feat-text">
+              <strong>BMI + BMR Calc</strong>
+              <span>Mifflin-St Jeor formula</span>
+            </div>
+          </div>
+          <div class="lp-feat">
+            <div class="lp-feat-icon">🍛</div>
+            <div class="lp-feat-text">
+              <strong>Indian Meal Plans</strong>
+              <span>Breakfast, Lunch &amp; Dinner</span>
+            </div>
+          </div>
+          <div class="lp-feat">
+            <div class="lp-feat-icon">🥦</div>
+            <div class="lp-feat-text">
+              <strong>Veg &amp; Non-Veg</strong>
+              <span>Diet preference aware</span>
+            </div>
+          </div>
+          <div class="lp-feat">
+            <div class="lp-feat-icon">💧</div>
+            <div class="lp-feat-text">
+              <strong>Water Intake</strong>
+              <span>Activity-adjusted hydration</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-stats">
+          <div class="lp-stat">
+            <strong>100+</strong>
+            <span>Indian Foods</span>
+          </div>
+          <div class="lp-stat-div"></div>
+          <div class="lp-stat">
+            <strong>3</strong>
+            <span>Meals / Day</span>
+          </div>
+          <div class="lp-stat-div"></div>
+          <div class="lp-stat">
+            <strong>∞</strong>
+            <span>Unique Plans</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: FORM -->
+      <div class="lp-right">
+        <div class="lp-form-card">
+
+          <div class="lp-form-head">
+            <h2>Generate Your Plan</h2>
+            <p>Fill in your details — takes 10 seconds</p>
+          </div>
+
+          {% if error %}
+          <div class="lp-error-box">⚠️ {{ error }}</div>
+          {% endif %}
+
+          <form method="POST" action="/generate" id="dietForm">
+
+            <div class="lp-row">
+              <div class="lp-field">
+                <label>Age</label>
+                <input type="number" id="age" name="age" placeholder="e.g. 22">
+                <div class="field-error" id="ageError"></div>
+              </div>
+              <div class="lp-field">
+                <label>Weight (kg)</label>
+                <input type="number" id="weight" name="weight" placeholder="e.g. 70">
+                <div class="field-error" id="weightError"></div>
+              </div>
+            </div>
+
+            <div class="lp-field" style="margin-bottom:12px;">
+              <label>Height (cm)</label>
+              <input type="number" id="height" name="height" placeholder="e.g. 170">
+              <div class="field-error" id="heightError"></div>
+            </div>
+
+            <div class="lp-row">
+              <div class="lp-field">
+                <label>Gender</label>
+                <div class="custom-select" id="genderSelect">
+                  <div class="select-selected">Gender</div>
+                  <div class="select-items">
+                    <div data-value="male">♂ Male</div>
+                    <div data-value="female">♀ Female</div>
+                  </div>
+                  <input type="hidden" name="gender" id="gender">
+                </div>
+              </div>
+              <div class="lp-field">
+                <label>Activity</label>
+                <div class="custom-select" id="activitySelect">
+                  <div class="select-selected">Activity</div>
+                  <div class="select-items">
+                    <div data-value="sedentary">🛋 Sedentary</div>
+                    <div data-value="moderate">🚶 Moderate</div>
+                    <div data-value="active">🏃 Very Active</div>
+                  </div>
+                  <input type="hidden" name="activity" id="activity">
+                </div>
+              </div>
+            </div>
+
+            <div class="lp-row">
+              <div class="lp-field">
+                <label>Goal</label>
+                <div class="custom-select" id="goalSelect">
+                  <div class="select-selected">Goal</div>
+                  <div class="select-items">
+                    <div data-value="maintain">⚖️ Maintain</div>
+                    <div data-value="lose">📉 Lose Weight</div>
+                    <div data-value="gain">📈 Gain Weight</div>
+                  </div>
+                  <input type="hidden" name="goal" id="goal">
+                </div>
+              </div>
+              <div class="lp-field">
+                <label>Diet Type</label>
+                <div class="custom-select" id="dietSelect">
+                  <div class="select-selected">Diet Type</div>
+                  <div class="select-items">
+                    <div data-value="veg">🥦 Vegetarian</div>
+                    <div data-value="nonveg">🍗 Non-Veg</div>
+                  </div>
+                  <input type="hidden" name="diet_type" id="diet_type">
+                </div>
+              </div>
+            </div>
+
+
+            <button type="submit" id="submitBtn" disabled>
+              <span id="btnText">Generate My Diet Plan 🚀</span>
+            </button>
+
+            <div class="lp-form-trust">
+              <span>🔒 No data stored</span>
+              <span>⚡ Results in seconds</span>
+              <span>🆓 Free to use</span>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- HOW IT WORKS -->
+  <div class="lp-how">
+    <h2 class="lp-section-title scroll-reveal">How It Works</h2>
+    <div class="lp-steps">
+      <div class="lp-step scroll-reveal">
+        <div class="lp-step-num">01</div>
+        <div class="lp-step-icon">📋</div>
+        <h3>Enter Your Details</h3>
+        <p>Age, weight, height, activity level and your goal.</p>
+      </div>
+      <div class="lp-step scroll-reveal">
+        <div class="lp-step-num">02</div>
+        <div class="lp-step-icon">🧮</div>
+        <h3>AI Calculates</h3>
+        <p>We compute your BMI, BMR and exact daily calorie needs.</p>
+      </div>
+      <div class="lp-step scroll-reveal">
+        <div class="lp-step-num">03</div>
+        <div class="lp-step-icon">🍛</div>
+        <h3>Get Your Plan</h3>
+        <p>A full Indian meal plan with breakfast, lunch and dinner.</p>
+      </div>
+      <div class="lp-step scroll-reveal">
+        <div class="lp-step-num">04</div>
+        <div class="lp-step-icon">💪</div>
+        <h3>Track &amp; Improve</h3>
+        <p>See your macros, calories and water intake at a glance.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="lp-footer scroll-reveal">
+    <div class="lp-footer-logo">🥗 NutriPlan AI</div>
+    <p>AI-Powered Personalized Diet Planner &nbsp;•&nbsp; BCA ML Project 2026</p>
+  </footer>
+
+</div>
+
+
+<script>
+/* ---- TICKER ---- */
+const foods = ["🍛 Dal Tadka","🌾 Roti","🥣 Oats Porridge","🍚 Jeera Rice","🥗 Vegetable Raita","🍲 Rajma Curry","🍽 Masala Dosa","🍱 Khichdi","🥬 Palak Paneer","🌾 Chapati","🍛 Chole Bhature","🍚 Biryani","🍳 Egg Bhurji","🐟 Fish Curry","🍗 Butter Chicken","🥦 Palak Dal","🌱 Chana Masala","🥘 Idli Sambar","🥚 Boiled Egg","🥩 Chicken Curry","🍅 Paneer Butter Masala","🥕 Aloo Gobi"];
+const track = document.getElementById("ticker");
+const all = [...foods, ...foods];
+all.forEach(f => {
+  const el = document.createElement("div");
+  el.className = "ticker-item";
+  el.innerHTML = `<span>+</span>${f}`;
+  track.appendChild(el);
+});
+
+/* ---- VALIDATION ---- */
+function validate(field, min, max, errorEl, msg) {
+  const v = parseFloat(field.value);
+  errorEl.style.display = "none";
+  field.classList.remove("input-error","input-success");
+  if (field.value === "") return false;
+  if (isNaN(v) || v < min || v > max) {
+    field.classList.add("input-error");
+    errorEl.innerText = msg;
+    errorEl.style.display = "block";
+    return false;
+  }
+  field.classList.add("input-success");
+  return true;
+}
+
+const ageF  = document.getElementById("age");
+const wtF   = document.getElementById("weight");
+const htF   = document.getElementById("height");
+const genF  = document.getElementById("gender");
+const actF  = document.getElementById("activity");
+const goalF = document.getElementById("goal");
+const dietF = document.getElementById("diet_type");
+const ageE  = document.getElementById("ageError");
+const wtE   = document.getElementById("weightError");
+const htE   = document.getElementById("heightError");
+const btn   = document.getElementById("submitBtn");
+const btnTx = document.getElementById("btnText");
+
+function checkValid() {
+  const a = validate(ageF,  10, 100, ageE, "Valid age: 10–100");
+  const w = validate(wtF,   25, 250, wtE,  "Valid weight: 25–250 kg");
+  const h = validate(htF,  100, 250, htE,  "Valid height: 100–250 cm");
+  const s = genF.value && actF.value && goalF.value && dietF.value;
+  btn.disabled = !(a && w && h && s);
+}
+
+[ageF, wtF, htF].forEach(f => f.addEventListener("input", checkValid));
+
+/* ---- DROPDOWNS ---- */
+function initDrop(id) {
+  const wrap = document.getElementById(id);
+  const sel  = wrap.querySelector(".select-selected");
+  const list = wrap.querySelector(".select-items");
+  const inp  = wrap.querySelector("input[type=hidden]");
+
+  sel.addEventListener("click", () => {
+    document.querySelectorAll(".custom-select").forEach(s => {
+      if (s !== wrap) { s.classList.remove("active"); s.querySelector(".select-items").style.display = "none"; }
+    });
+    wrap.classList.toggle("active");
+    list.style.display = list.style.display === "block" ? "none" : "block";
+  });
+
+  list.querySelectorAll("div").forEach(opt => {
+    opt.addEventListener("click", () => {
+      sel.innerText  = opt.innerText;
+      inp.value      = opt.dataset.value;
+      list.style.display = "none";
+      wrap.classList.remove("active");
+      checkValid();
+    });
+  });
+}
+
+["genderSelect","activitySelect","goalSelect","dietSelect"].forEach(initDrop);
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".custom-select")) {
+    document.querySelectorAll(".custom-select").forEach(s => {
+      s.classList.remove("active");
+      const l = s.querySelector(".select-items");
+      if (l) l.style.display = "none";
+    });
+  }
+});
+
+/* ---- LOADING ---- */
+document.getElementById("dietForm").addEventListener("submit", (e) => {
+  btn.disabled = true;
+  const steps = ["Calculating BMI...","Estimating calories...","Building meal plan..."];
+  let i = 0;
+  btnTx.innerHTML = `<span class="spinner"></span>${steps[i]}`;
+  setInterval(() => { if (++i < steps.length) btnTx.innerHTML = `<span class="spinner"></span>${steps[i]}`; }, 600);
+  // fade out using style so pageshow can easily reset it
+  document.body.style.transition = "opacity 0.4s ease";
+  document.body.style.opacity = "0";
+});
+
+window.addEventListener("pageshow", function(e) {
+  // Remove fade-out so back button restores the page properly
+  document.body.classList.remove("fade-out");
+  document.body.style.opacity = "1";
+  btnTx.innerHTML = "Generate My Diet Plan 🚀";
+  checkValid();
+});
+
+/* ---- SCROLL REVEAL OBSERVER ---- */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target); // animate once
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll(".scroll-reveal").forEach(el => revealObserver.observe(el));
+
+/* ---- COUNTER ANIMATION on stats ---- */
+function animateCount(el, target, suffix = "") {
+  let start = 0;
+  const isInfinity = target === "∞";
+  if (isInfinity) { el.textContent = "∞"; return; }
+  const num = parseInt(target);
+  const duration = 1000;
+  const step = Math.ceil(num / (duration / 16));
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= num) { start = num; clearInterval(timer); }
+    el.textContent = start + suffix;
+  }, 16);
+}
+
+setTimeout(() => {
+  const stats = document.querySelectorAll(".lp-stat strong");
+  stats.forEach(el => {
+    const val = el.textContent.trim();
+    if (val === "∞") return;
+    if (val.includes("+")) animateCount(el, val.replace("+",""), "+");
+    else animateCount(el, val);
+  });
+}, 600);
+
+</script>
+
+</body>
+</html>

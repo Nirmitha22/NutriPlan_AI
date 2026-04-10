@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Your Diet Plan — NutriPlan AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:          #0d2118;
+  --green:       #43c97a;
+  --green-dark:  #1e6b40;
+  --green-pale:  #a8e6bf;
+  --glass:       rgba(255,255,255,0.07);
+  --glass-hover: rgba(255,255,255,0.11);
+  --border:      rgba(255,255,255,0.1);
+  --card-bg:     rgba(255,255,255,0.06);
+  --white:       #ffffff;
+  --text-muted:  rgba(255,255,255,0.5);
+  --font:        'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  animation: pageIn 0.5s ease both;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 20%, rgba(30,107,64,0.55) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 50% at 88% 80%, rgba(20,80,45,0.45) 0%, transparent 50%),
+    var(--bg);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- NAVBAR ---- */
+.r-nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 48px;
+  background: rgba(13,33,24,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.r-nav-logo { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+.r-nav-logo em { font-style: normal; color: var(--green); }
+.r-nav-back {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(67,201,122,0.12);
+  border: 1px solid rgba(67,201,122,0.28);
+  color: var(--green-pale);
+  padding: 8px 16px; border-radius: 100px;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+.r-nav-back:hover { background: rgba(67,201,122,0.2); transform: translateX(-2px); }
+
+/* ---- PAGE ---- */
+.r-page {
+  position: relative; z-index: 10;
+  max-width: 1100px; margin: 0 auto;
+  padding: 48px 40px 80px;
+}
+
+/* ---- HEADER ---- */
+.r-header { text-align: center; margin-bottom: 40px; animation: fadeUp 0.5s ease both; }
+.r-header-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(67,201,122,0.1); border: 1px solid rgba(67,201,122,0.25);
+  color: var(--green-pale); padding: 6px 14px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; margin-bottom: 14px;
+}
+.r-header h1 { font-size: clamp(28px,3.5vw,42px); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 6px; }
+.r-header h1 span { color: var(--green); }
+.r-header p { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+
+/* ---- STATS ---- */
+.r-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 16px; margin-bottom: 32px;
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+.r-stat-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 16px; text-align: center;
+  backdrop-filter: blur(10px); transition: transform 0.25s, background 0.25s;
+}
+.r-stat-card:hover { transform: translateY(-4px); background: var(--glass-hover); }
+.r-stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+.r-stat-value { font-size: 32px; font-weight: 800; color: var(--white); line-height: 1; margin-bottom: 4px; }
+.r-stat-sub   { font-size: 12px; color: var(--green-pale); font-weight: 500; }
+.r-stat-card.bmi-card    { border-top: 3px solid #43c97a; }
+.r-stat-card.status-card { border-top: 3px solid #f9c846; }
+.r-stat-card.cal-card    { border-top: 3px solid #38bdf8; }
+
+/* ---- BMI BAR ---- */
+.r-bmi-value { font-size: 36px; font-weight: 800; color: var(--white); line-height: 1; margin: 6px 0 14px; }
+.r-bmi-track {
+  position: relative; display: flex;
+  border-radius: 8px; overflow: visible; height: 28px; gap: 2px;
+}
+.r-bmi-zone {
+  flex: 1; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.7);
+  border-radius: 4px;
+}
+.z-under  { background: rgba(59,130,246,0.45);  flex: 1.4; }
+.z-normal { background: rgba(67,201,122,0.45);  flex: 1.1; }
+.z-over   { background: rgba(249,200,70,0.45);  flex: 0.8; }
+.z-obese  { background: rgba(239,68,68,0.45);   flex: 1.7; }
+.r-bmi-needle {
+  position: absolute; top: -5px;
+  width: 3px; height: 38px;
+  background: white; border-radius: 2px;
+  transform: translateX(-50%);
+  transition: left 1s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 6px rgba(255,255,255,0.6);
+  left: 0;
+}
+.r-bmi-needle::before {
+  content: ""; position: absolute; top: -5px;
+  left: 50%; transform: translateX(-50%);
+  width: 9px; height: 9px;
+  background: white; border-radius: 50%;
+}
+.r-bmi-range {
+  position: relative;
+  margin-top: 6px;
+  height: 14px;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  font-weight: 600;
+}
+.r-bmi-range span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* ---- INSIGHT ---- */
+.r-insight {
+  background: rgba(67,201,122,0.07); border: 1px solid rgba(67,201,122,0.18);
+  border-left: 4px solid var(--green); border-radius: 14px;
+  padding: 16px 20px; display: flex; align-items: center; gap: 14px;
+  margin-bottom: 32px; animation: fadeUp 0.5s ease 0.15s both;
+}
+.r-insight-icon { font-size: 24px; flex-shrink: 0; }
+.r-insight-text strong { display: block; font-size: 13px; font-weight: 700; color: var(--green-pale); margin-bottom: 3px; }
+.r-insight-text p { font-size: 14px; color: rgba(255,255,255,0.75); }
+
+/* ---- SECTION LABEL ---- */
+.r-section-label {
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.r-section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ---- MEAL CARDS ---- */
+.r-meals {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 18px; margin-bottom: 16px;
+  animation: fadeUp 0.5s ease 0.2s both;
+}
+.r-meal-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 18px; padding: 22px 18px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+}
+.r-meal-card:hover { transform: translateY(-6px); background: var(--glass-hover); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+.r-meal-card:nth-child(1) { border-top: 3px solid #f97316; }
+.r-meal-card:nth-child(2) { border-top: 3px solid #8b5cf6; }
+.r-meal-card:nth-child(3) { border-top: 3px solid #3b82f6; }
+.r-meal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.r-meal-title  { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.r-meal-item   { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 8px; }
+.r-meal-item:last-child { border-bottom: none; padding-bottom: 0; }
+.r-meal-name  { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.88); flex: 1; }
+.r-meal-meta  { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; }
+.r-meal-kcal  { font-size: 12px; font-weight: 700; color: var(--green); }
+.r-meal-grams { font-size: 11px; color: var(--text-muted); }
+
+/* ---- REGEN BUTTON ---- */
+.r-regen-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 100px; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: var(--green-pale);
+  cursor: pointer; font-family: var(--font);
+  transition: background 0.2s, transform 0.2s;
+}
+.r-regen-btn:hover { background: rgba(67,201,122,0.15); transform: scale(1.05); }
+.r-regen-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.r-meal-card.loading { opacity: 0.5; pointer-events: none; }
+.r-meal-card.updated { animation: flashGreen 0.5s ease; }
+@keyframes flashGreen {
+  0%   { box-shadow: 0 0 0 0 rgba(67,201,122,0.5); }
+  50%  { box-shadow: 0 0 0 8px rgba(67,201,122,0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(67,201,122,0); }
+}
+.spin { display: inline-block; animation: spinIcon 0.6s linear infinite; }
+@keyframes spinIcon { to { transform: rotate(360deg); } }
+
+/* ---- TOTAL ---- */
+.r-total-banner {
+  background: linear-gradient(135deg, rgba(67,201,122,0.12), rgba(56,189,248,0.08));
+  border: 1px solid rgba(67,201,122,0.2); border-radius: 14px;
+  padding: 16px 24px; display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin-bottom: 32px; animation: fadeUp 0.5s ease 0.25s both;
+}
+.r-total-label { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+.r-total-value { font-size: 22px; font-weight: 800; color: var(--green); }
+
+/* ---- MACROS ---- */
+.r-macros {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 16px; margin-bottom: 32px;
+  animation: fadeUp 0.5s ease 0.3s both;
+}
+.r-macro-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 16px; text-align: center;
+  backdrop-filter: blur(10px); transition: transform 0.25s, background 0.25s;
+}
+.r-macro-card:hover { transform: translateY(-5px); background: var(--glass-hover); }
+.r-macro-card.protein { border-top: 3px solid #ef4444; }
+.r-macro-card.carbs   { border-top: 3px solid #f59e0b; }
+.r-macro-card.fat     { border-top: 3px solid #10b981; }
+.r-macro-icon  { font-size: 28px; margin-bottom: 8px; }
+.r-macro-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+.r-macro-value { font-size: 26px; font-weight: 800; color: var(--white); margin-bottom: 4px; }
+.r-macro-note  { font-size: 11px; color: var(--text-muted); }
+
+/* ---- WATER ---- */
+.r-water {
+  background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.18);
+  border-radius: 18px; padding: 24px 28px;
+  display: flex; align-items: center; gap: 24px;
+  margin-bottom: 32px; animation: fadeUp 0.5s ease 0.35s both;
+  transition: transform 0.25s, background 0.25s;
+}
+.r-water:hover { transform: translateY(-4px); background: rgba(56,189,248,0.1); }
+.r-water-icon  { font-size: 48px; flex-shrink: 0; }
+.r-water-body  { flex: 1; }
+.r-water-title { font-size: 13px; font-weight: 700; color: rgba(56,189,248,0.85); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+.r-water-value { font-size: 32px; font-weight: 800; color: var(--white); line-height: 1; margin-bottom: 4px; }
+.r-water-sub   { font-size: 14px; color: rgba(255,255,255,0.55); font-weight: 500; }
+.r-water-tip   { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 6px; font-style: italic; }
+.r-water-glasses { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: 160px; flex-shrink: 0; }
+.r-glass       { font-size: 18px; opacity: 0.85; }
+.r-glass.empty { opacity: 0.18; filter: grayscale(1); }
+
+/* ---- EXERCISES ---- */
+.r-exercises {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 14px; margin-bottom: 32px;
+  animation: fadeUp 0.5s ease 0.38s both;
+}
+.r-ex-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px 14px; text-align: center;
+  backdrop-filter: blur(10px); transition: transform 0.25s, background 0.25s;
+}
+.r-ex-card:hover { transform: translateY(-5px); background: var(--glass-hover); }
+.r-ex-card:nth-child(1) { border-top: 3px solid #f97316; }
+.r-ex-card:nth-child(2) { border-top: 3px solid #8b5cf6; }
+.r-ex-card:nth-child(3) { border-top: 3px solid #38bdf8; }
+.r-ex-card:nth-child(4) { border-top: 3px solid #43c97a; }
+.r-ex-emoji    { font-size: 32px; margin-bottom: 10px; }
+.r-ex-name     { font-size: 13px; font-weight: 700; color: var(--white); margin-bottom: 5px; }
+.r-ex-duration { font-size: 12px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+.r-ex-desc     { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* ---- DOWNLOAD BUTTON ---- */
+.r-download-bar { display: flex; justify-content: center; margin-bottom: 36px; animation: fadeUp 0.5s ease 0.4s both; }
+.r-download-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; border-radius: 100px;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  cursor: pointer; border: none;
+  background: linear-gradient(135deg, #1e6b40, #43c97a);
+  color: #fff; box-shadow: 0 4px 18px rgba(67,201,122,0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.r-download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(67,201,122,0.5); }
+
+/* ---- FOOTER ---- */
+.r-footer { text-align: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; animation: fadeUp 0.5s ease 0.45s both; }
+.r-footer strong { display: block; font-size: 16px; font-weight: 800; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .r-page    { padding: 32px 20px 60px; }
+  .r-nav     { padding: 12px 20px; }
+  .r-stats   { grid-template-columns: 1fr 1fr; }
+  .r-stat-card.cal-card { grid-column: span 2; }
+  .r-meals   { grid-template-columns: 1fr; }
+  .r-macros  { grid-template-columns: 1fr; }
+  .r-exercises { grid-template-columns: repeat(2,1fr); }
+  .r-water   { flex-direction: column; text-align: center; }
+  .r-water-glasses { justify-content: center; max-width: 100%; }
+}
+
+
+/* ============================================================
+   RESULT PAGE ANIMATIONS
+   ============================================================ */
+
+/* --- Navbar slide down --- */
+.r-nav { animation: navSlide 0.5s ease both; }
+@keyframes navSlide {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Scroll reveal base --- */
+.sr {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.sr.from-left  { transform: translateX(-36px); }
+.sr.from-right { transform: translateX(36px); }
+.sr.scale      { transform: scale(0.93); }
+.sr.visible    { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+
+/* --- Staggered delays for grids --- */
+.sr-d1 { transition-delay: 0s; }
+.sr-d2 { transition-delay: 0.1s; }
+.sr-d3 { transition-delay: 0.2s; }
+.sr-d4 { transition-delay: 0.3s; }
+
+/* --- Stat card hover glow --- */
+.r-stat-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-stat-card:hover {
+  transform: translateY(-6px) scale(1.02) !important;
+  box-shadow: 0 12px 32px rgba(67,201,122,0.15);
+}
+
+/* --- Meal card hover glow border --- */
+.r-meal-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-meal-card:nth-child(1):hover { box-shadow: 0 16px 40px rgba(249,115,22,0.2); }
+.r-meal-card:nth-child(2):hover { box-shadow: 0 16px 40px rgba(139,92,246,0.2); }
+.r-meal-card:nth-child(3):hover { box-shadow: 0 16px 40px rgba(59,130,246,0.2); }
+
+/* --- Meal item hover highlight --- */
+.r-meal-item {
+  transition: background 0.2s ease, padding-left 0.2s ease;
+  border-radius: 6px;
+}
+.r-meal-item:hover {
+  background: rgba(255,255,255,0.05);
+  padding-left: 6px;
+}
+
+/* --- Macro card hover glow --- */
+.r-macro-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-macro-card.protein:hover { box-shadow: 0 12px 32px rgba(239,68,68,0.2); }
+.r-macro-card.carbs:hover   { box-shadow: 0 12px 32px rgba(245,158,11,0.2); }
+.r-macro-card.fat:hover     { box-shadow: 0 12px 32px rgba(16,185,129,0.2); }
+
+/* --- Exercise card hover glow --- */
+.r-ex-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-ex-card:nth-child(1):hover { box-shadow: 0 12px 28px rgba(249,115,22,0.2); }
+.r-ex-card:nth-child(2):hover { box-shadow: 0 12px 28px rgba(139,92,246,0.2); }
+.r-ex-card:nth-child(3):hover { box-shadow: 0 12px 28px rgba(56,189,248,0.2); }
+.r-ex-card:nth-child(4):hover { box-shadow: 0 12px 28px rgba(67,201,122,0.2); }
+
+/* --- Water card hover --- */
+.r-water {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-water:hover { box-shadow: 0 12px 32px rgba(56,189,248,0.2); }
+
+/* --- Total banner pulse on load --- */
+.r-total-banner {
+  animation: fadeUp 0.5s ease 0.25s both;
+}
+
+/* --- Insight bar slide in --- */
+.r-insight {
+  animation: slideFromLeft 0.6s ease 0.15s both;
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* --- Section labels slide in --- */
+.r-section-label {
+  animation: fadeUp 0.4s ease both;
+}
+
+/* --- Download button bounce --- */
+.r-download-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.r-download-btn:active { transform: scale(0.96) !important; }
+
+/* --- Regen button hover --- */
+.r-regen-btn:hover {
+  background: rgba(67,201,122,0.2) !important;
+  border-color: rgba(67,201,122,0.4) !important;
+  color: var(--green) !important;
+}
+
+
+
+
+/* ---- GOAL vs BMI WARNING ---- */
+.r-goal-warning {
+  background: rgba(249,200,70,0.08);
+  border: 1px solid rgba(249,200,70,0.35);
+  border-left: 4px solid #f9c846;
+  border-radius: 14px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  animation: slideFromLeft 0.6s ease 0.2s both;
+}
+
+.r-goal-warning-icon { font-size: 22px; flex-shrink: 0; }
+.r-goal-warning-text strong {
+  display: block; font-size: 13px; font-weight: 700;
+  color: #f9c846; margin-bottom: 3px;
+}
+.r-goal-warning-text p { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+/* ---- CALORIE PROGRESS BAR ---- */
+.r-cal-progress {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.5s ease 0.28s both;
+}
+
+.r-cal-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.r-cal-progress-title {
+  font-size: 13px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px;
+}
+
+.r-cal-progress-nums {
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7);
+}
+
+.r-cal-progress-nums span { color: var(--green); font-weight: 800; }
+
+.r-cal-bar-track {
+  width: 100%; height: 12px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+}
+
+.r-cal-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #1e6b40, #43c97a);
+  width: 0%;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.r-cal-bar-fill::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 40px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25));
+  border-radius: 100px;
+}
+
+.r-cal-progress-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.r-cal-pct {
+  font-size: 13px; font-weight: 700;
+  color: var(--green);
+}
+
+
+/* ---- PLAN TOGGLE ---- */
+.r-plan-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+  animation: fadeUp 0.5s ease 0.05s both;
+}
+
+.r-toggle-btn {
+  padding: 9px 24px;
+  border-radius: 9px;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.r-toggle-btn.active {
+  background: var(--green-dark);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(67,201,122,0.3);
+}
+
+.r-toggle-btn:hover:not(.active) {
+  color: var(--white);
+  background: rgba(255,255,255,0.05);
+}
+
+/* ---- WEEKLY TABLE ---- */
+.r-weekly { display: none; margin-bottom: 32px; animation: fadeUp 0.4s ease both; }
+.r-weekly.visible { display: block; }
+
+.r-weekly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.r-weekly-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.r-weekly-table td {
+  padding: 14px;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+
+.r-weekly-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+.r-weekly-table tr:last-child td { border-bottom: none; }
+
+.r-day-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green);
+  white-space: nowrap;
+  min-width: 90px;
+}
+
+.r-week-meal { margin-bottom: 4px; }
+.r-week-food { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.85); }
+.r-week-kcal { font-size: 11px; color: var(--green); margin-left: 6px; font-weight: 600; }
+.r-week-grams { font-size: 10px; color: var(--text-muted); margin-left: 4px; }
+
+.r-week-total {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-pale);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.r-meal-head {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+/* day row color accents */
+.r-weekly-table tbody tr:nth-child(1) .r-day-label { color: #f97316; }
+.r-weekly-table tbody tr:nth-child(2) .r-day-label { color: #8b5cf6; }
+.r-weekly-table tbody tr:nth-child(3) .r-day-label { color: #38bdf8; }
+.r-weekly-table tbody tr:nth-child(4) .r-day-label { color: #43c97a; }
+.r-weekly-table tbody tr:nth-child(5) .r-day-label { color: #f9c846; }
+.r-weekly-table tbody tr:nth-child(6) .r-day-label { color: #ef4444; }
+.r-weekly-table tbody tr:nth-child(7) .r-day-label { color: #a78bfa; }
+
+
+/* ---- WEEKLY REGEN BUTTON ---- */
+.r-week-regen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(67,201,122,0.08);
+  border: 1px solid rgba(67,201,122,0.2);
+  border-radius: 100px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-pale);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.2s, transform 0.2s;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.r-week-regen:hover {
+  background: rgba(67,201,122,0.18);
+  transform: scale(1.05);
+}
+
+.r-week-regen:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.r-day-cell { vertical-align: top; }
+.r-day-info { display: flex; flex-direction: column; gap: 6px; }
+
+
+/* ---- WEEKLY ROW STAGGER ---- */
+.r-weekly-table tbody tr {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.r-weekly-table tbody tr.row-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+  </style>
+</head>
+<body>
+
+<!-- Hidden plan params for JS -->
+<span id="planParams"
+  data-diet="{{ data.diet_type if data.diet_type else 'nonveg' }}"
+  data-cal="{{ data.calories }}"
+  data-goal="{{ data.goal if data.goal else 'maintain' }}"
+  style="display:none;"></span>
+
+<!-- Hidden PDF data rendered by Flask/Jinja -->
+<div id="pdfData" style="display:none;">
+  <span id="pdf-bmi">{{ data.bmi }}</span>
+  <span id="pdf-status">{{ data.status }}</span>
+  <span id="pdf-calories">{{ data.calories }}</span>
+  <span id="pdf-advice">{{ data.advice }}</span>
+  <span id="pdf-total">{{ data.total }}</span>
+  <span id="pdf-protein">{{ data.protein }}</span>
+  <span id="pdf-carbs">{{ data.carbs }}</span>
+  <span id="pdf-fat">{{ data.fat }}</span>
+  <span id="pdf-water-l">{{ data.water_litres }}</span>
+  <span id="pdf-water-g">{{ data.water_glasses }}</span>
+
+  <div id="pdf-breakfast">
+    {% for f in data.breakfast %}
+    <div data-name="{{ f.name }}" data-cal="{{ f.calories }}" data-g="{{ f.grams }}"></div>
+    {% endfor %}
+  </div>
+  <div id="pdf-lunch">
+    {% for f in data.lunch %}
+    <div data-name="{{ f.name }}" data-cal="{{ f.calories }}" data-g="{{ f.grams }}"></div>
+    {% endfor %}
+  </div>
+  <div id="pdf-dinner">
+    {% for f in data.dinner %}
+    <div data-name="{{ f.name }}" data-cal="{{ f.calories }}" data-g="{{ f.grams }}"></div>
+    {% endfor %}
+  </div>
+  <div id="pdf-exercises">
+    {% for ex in data.exercises %}
+    <div data-emoji="{{ ex.emoji }}" data-name="{{ ex.name }}" data-dur="{{ ex.duration }}" data-desc="{{ ex.desc }}"></div>
+    {% endfor %}
+  </div>
+</div>
+
+<nav class="r-nav">
+  <div class="r-nav-logo">🥗 NutriPlan <em>AI</em></div>
+  <a href="/" class="r-nav-back">← Generate Another Plan</a>
+</nav>
+
+<div class="r-page">
+
+  <div class="r-header">
+    <div class="r-header-badge">✨ AI Generated</div>
+    <h1>Your <span>Personalized</span> Diet Plan</h1>
+    <p>Based on your body stats and goals</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="r-stats">
+
+    <div class="r-stat-card bmi-card sr from-left sr-d1" style="padding:16px 12px 10px;">
+      <div class="r-stat-label" style="margin-bottom:6px;">BMI Score</div>
+      <div class="r-bmi-value" id="bmiValue">{{ data.bmi }}</div>
+      <div style="width:100%;">
+        <div class="r-bmi-track">
+          <div class="r-bmi-zone z-under">Under</div>
+          <div class="r-bmi-zone z-normal">Normal</div>
+          <div class="r-bmi-zone z-over">Over</div>
+          <div class="r-bmi-zone z-obese">Obese</div>
+          <div class="r-bmi-needle" id="bmiNeedle"></div>
+        </div>
+        <div class="r-bmi-range">
+          <span style="left:0%">10</span>
+          <span style="left:28.3%">18.5</span>
+          <span style="left:50%">25</span>
+          <span style="left:66.7%">30</span>
+          <span style="left:100%">40</span>
+        </div>
+      </div>
+      <div class="r-stat-sub" id="bmiStatus" style="margin-top:8px;">{{ data.status }}</div>
+    </div>
+
+    <div class="r-stat-card status-card sr sr-d2">
+      <div class="r-stat-label">Status</div>
+      <div class="r-stat-value" style="font-size:24px;">{{ data.status }}</div>
+      <div class="r-stat-sub">Weight Category</div>
+    </div>
+
+    <div class="r-stat-card cal-card sr from-right sr-d3">
+      <div class="r-stat-label">Daily Calories Needed</div>
+      <div class="r-stat-value">{{ data.calories }}</div>
+      <div class="r-stat-sub">kcal / day</div>
+    </div>
+
+  </div>
+
+  <!-- INSIGHT -->
+  <div class="r-insight">
+    <div class="r-insight-icon">💡</div>
+    <div class="r-insight-text">
+      <strong>Health Insight</strong>
+      <p>{{ data.advice }}</p>
+    </div>
+  </div>
+
+
+  <!-- GOAL vs BMI WARNING -->
+  {% if (data.bmi | float >= 25 and data.goal == 'gain') or (data.bmi | float < 18.5 and data.goal == 'lose') %}
+  <div class="r-goal-warning sr">
+    <div class="r-goal-warning-icon">⚠️</div>
+    <div class="r-goal-warning-text">
+      {% if data.bmi | float >= 25 and data.goal == 'gain' %}
+        <strong>⚠️ Goal Conflict Detected</strong>
+        <p>Your BMI ({{ data.bmi }}) indicates you are {{ data.status }}. Gaining more weight may impact your health. Consider switching to Maintain or Lose Weight.</p>
+      {% elif data.bmi | float < 18.5 and data.goal == 'lose' %}
+        <strong>⚠️ Goal Conflict Detected</strong>
+        <p>Your BMI ({{ data.bmi }}) indicates you are Underweight. Losing more weight is not recommended. Consider switching to Gain Weight.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- PLAN TOGGLE -->
+  <div class="r-plan-toggle">
+    <button class="r-toggle-btn active" id="btnDaily" onclick="switchPlan('daily')">📅 Daily Plan</button>
+    <button class="r-toggle-btn" id="btnWeekly" onclick="switchPlan('weekly')">🗓️ Weekly Plan</button>
+  </div>
+
+  <!-- WEEKLY PLAN TABLE -->
+  <div class="r-weekly" id="weeklySection">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="r-section-label" style="margin-bottom:0;flex:1;">🗓️ Your 7-Day Meal Plan</div>
+      <button class="r-week-regen" id="redoDayBtn" onclick="openRegenModal()">🔄 Redo a Day</button>
+    </div>
+    <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;backdrop-filter:blur(10px);">
+      <table class="r-weekly-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>🍳 Breakfast</th>
+            <th>🍛 Lunch</th>
+            <th>🌙 Dinner</th>
+            <th>Kcal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in data.weekly_plan %}
+          <tr id="week-row-{{ loop.index }}">
+            <td class="r-day-cell">
+              <div class="r-day-label">{{ day.day }}</div>
+            </td>
+            <td>
+              {% for f in day.breakfast %}
+              <div class="r-week-meal">
+                <span class="r-week-food">{{ f.name }}</span>
+                <span class="r-week-kcal">{{ f.calories }} kcal</span>
+                <span class="r-week-grams">({{ f.grams }}g)</span>
+              </div>
+              {% endfor %}
+            </td>
+            <td>
+              {% for f in day.lunch %}
+              <div class="r-week-meal">
+                <span class="r-week-food">{{ f.name }}</span>
+                <span class="r-week-kcal">{{ f.calories }} kcal</span>
+                <span class="r-week-grams">({{ f.grams }}g)</span>
+              </div>
+              {% endfor %}
+            </td>
+            <td>
+              {% for f in day.dinner %}
+              <div class="r-week-meal">
+                <span class="r-week-food">{{ f.name }}</span>
+                <span class="r-week-kcal">{{ f.calories }} kcal</span>
+                <span class="r-week-grams">({{ f.grams }}g)</span>
+              </div>
+              {% endfor %}
+            </td>
+            <td><div class="r-week-total">{{ day.total }} kcal</div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MEALS -->
+  <div class="r-section-label sr" id="dailyMealLabel">🍽 Your Meal Plan</div>
+  <div class="r-meals" id="dailyMeals">
+
+    <div class="r-meal-card sr from-left sr-d1" id="card-breakfast">
+      <div class="r-meal-header">
+        <div class="r-meal-title">🍳 Breakfast</div>
+        <button class="r-regen-btn" onclick="regenMeal('breakfast', this)">🔄 Regenerate</button>
+      </div>
+      {% for f in data.breakfast %}
+      <div class="r-meal-item">
+        <span class="r-meal-name">{{ f.name }}</span>
+        <div class="r-meal-meta">
+          <span class="r-meal-kcal">{{ f.calories }} kcal</span>
+          <span class="r-meal-grams">{{ f.grams }} g</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="r-meal-card sr scale sr-d2" id="card-lunch">
+      <div class="r-meal-header">
+        <div class="r-meal-title">🍛 Lunch</div>
+        <button class="r-regen-btn" onclick="regenMeal('lunch', this)">🔄 Regenerate</button>
+      </div>
+      {% for f in data.lunch %}
+      <div class="r-meal-item">
+        <span class="r-meal-name">{{ f.name }}</span>
+        <div class="r-meal-meta">
+          <span class="r-meal-kcal">{{ f.calories }} kcal</span>
+          <span class="r-meal-grams">{{ f.grams }} g</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="r-meal-card sr from-right sr-d3" id="card-dinner">
+      <div class="r-meal-header">
+        <div class="r-meal-title">🌙 Dinner</div>
+        <button class="r-regen-btn" onclick="regenMeal('dinner', this)">🔄 Regenerate</button>
+      </div>
+      {% for f in data.dinner %}
+      <div class="r-meal-item">
+        <span class="r-meal-name">{{ f.name }}</span>
+        <div class="r-meal-meta">
+          <span class="r-meal-kcal">{{ f.calories }} kcal</span>
+          <span class="r-meal-grams">{{ f.grams }} g</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <!-- TOTAL -->
+  <div class="r-total-banner" id="dailyTotalBanner">
+    <span class="r-total-label">Total Calories From Plan</span>
+    <span class="r-total-value">{{ data.total }} kcal</span>
+  </div>
+
+
+  <!-- WEEKLY SUMMARY (shown only in weekly view) -->
+  <div id="weeklyTotalBanner" style="display:none;"
+       class="r-total-banner">
+    <div style="text-align:center;">
+      <div class="r-total-label">Weekly Avg Calories</div>
+      <div class="r-total-value" id="weeklyAvgCal">— kcal/day</div>
+    </div>
+    <div style="width:1px;height:30px;background:rgba(255,255,255,0.1);"></div>
+    <div style="text-align:center;">
+      <div class="r-total-label">Total Week Calories</div>
+      <div class="r-total-value" id="weeklyTotalCal">— kcal</div>
+    </div>
+  </div>
+
+  <!-- WEEKLY CALORIE COVERAGE BAR -->
+  <div id="weeklyCalProgress" style="display:none;" class="r-cal-progress">
+    <div class="r-cal-progress-header">
+      <span class="r-cal-progress-title">📈 Weekly Calorie Coverage (Avg/Day)</span>
+      <span class="r-cal-pct" id="weeklyCalPct">0%</span>
+    </div>
+    <div class="r-cal-bar-track">
+      <div class="r-cal-bar-fill" id="weeklyCalBarFill"></div>
+    </div>
+    <div class="r-cal-progress-footer">
+      <span>Avg provides <span style="color:var(--green);font-weight:700;" id="weeklyAvgLabel">— kcal/day</span></span>
+      <span>Target: <span style="color:rgba(255,255,255,0.7);font-weight:700;">{{ data.calories }} kcal</span></span>
+    </div>
+  </div>
+
+
+  <!-- CALORIE PROGRESS BAR -->
+  <div class="r-cal-progress sr" id="dailyCalProgress">
+    <div class="r-cal-progress-header">
+      <span class="r-cal-progress-title">📈 Calorie Coverage</span>
+      <span class="r-cal-pct" id="calPct">0%</span>
+    </div>
+    <div class="r-cal-bar-track">
+      <div class="r-cal-bar-fill" id="calBarFill"></div>
+    </div>
+    <div class="r-cal-progress-footer">
+      <span>Plan provides <span style="color:var(--green);font-weight:700;">{{ data.total }} kcal</span></span>
+      <span>Target: <span style="color:rgba(255,255,255,0.7);font-weight:700;">{{ data.calories }} kcal</span></span>
+    </div>
+  </div>
+
+  <!-- MACROS -->
+  <div class="r-section-label sr">📊 Macronutrient Breakdown</div>
+  <div class="r-macros">
+    <div class="r-macro-card protein sr from-left sr-d1">
+      <div class="r-macro-icon">🥩</div>
+      <div class="r-macro-label">Protein</div>
+      <div class="r-macro-value">{{ data.protein }} g</div>
+      <div class="r-macro-note">Muscle &amp; Repair</div>
+    </div>
+    <div class="r-macro-card carbs sr scale sr-d2">
+      <div class="r-macro-icon">🌾</div>
+      <div class="r-macro-label">Carbohydrates</div>
+      <div class="r-macro-value">{{ data.carbs }} g</div>
+      <div class="r-macro-note">Energy Source</div>
+    </div>
+    <div class="r-macro-card fat sr from-right sr-d3">
+      <div class="r-macro-icon">🥑</div>
+      <div class="r-macro-label">Fats</div>
+      <div class="r-macro-value">{{ data.fat }} g</div>
+      <div class="r-macro-note">Hormones &amp; Brain</div>
+    </div>
+  </div>
+
+  <!-- WATER -->
+  <div class="r-section-label sr">💧 Hydration</div>
+  <div class="r-water sr scale">
+    <div class="r-water-icon">💧</div>
+    <div class="r-water-body">
+      <div class="r-water-title">Daily Water Intake</div>
+      <div class="r-water-value">{{ data.water_litres }} L</div>
+      <div class="r-water-sub">≈ {{ data.water_glasses }} glasses per day</div>
+      <div class="r-water-tip">Sip consistently — don't wait until you're thirsty</div>
+    </div>
+    <div class="r-water-glasses" id="glassIcons"></div>
+  </div>
+
+  <!-- EXERCISES -->
+  <div class="r-section-label sr">🏃 Recommended Exercises</div>
+  <div class="r-exercises">
+    {% for ex in data.exercises %}
+    <div class="r-ex-card">
+      <div class="r-ex-emoji">{{ ex.emoji }}</div>
+      <div class="r-ex-name">{{ ex.name }}</div>
+      <div class="r-ex-duration">{{ ex.duration }}</div>
+      <div class="r-ex-desc">{{ ex.desc }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- DOWNLOAD -->
+  <div class="r-download-bar sr scale">
+    <button class="r-download-btn" onclick="downloadPDF()">📄 Download as PDF</button>
+  </div>
+
+
+  <!-- DAY REGEN POPOVER (anchored to button) -->
+  <div id="regenModal" style="display:none;position:absolute;z-index:9999;
+       background:#0d2118;border:1px solid rgba(67,201,122,0.3);
+       border-radius:16px;padding:16px;width:260px;
+       box-shadow:0 12px 40px rgba(0,0,0,0.6);">
+    <p style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.45);
+              text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">
+      Select day to regenerate
+    </p>
+    <div id="dayButtons" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="r-footer sr">
+    <strong>🥗 NutriPlan AI</strong>
+    <p>AI-Powered Personalized Diet Planner &nbsp;•&nbsp; BCA ML Project 2026</p>
+  </div>
+
+</div>
+
+<script>
+
+/* ---- WATER GLASSES ---- */
+const totalGlasses = {{ data.water_glasses }};
+const glassWrap = document.getElementById("glassIcons");
+for (let i = 0; i < 12; i++) {
+  const el = document.createElement("span");
+  el.className = "r-glass" + (i < Math.min(totalGlasses, 12) ? "" : " empty");
+  el.innerText = "🥛";
+  glassWrap.appendChild(el);
+}
+
+/* ---- BMI NEEDLE ---- */
+(function () {
+  const bmi = {{ data.bmi }};
+  const pct = Math.min(Math.max((bmi - 10) / 30 * 100, 0), 100);
+  let color = "#3b82f6";
+  if (bmi >= 18.5 && bmi < 25) color = "#43c97a";
+  else if (bmi >= 25 && bmi < 30) color = "#f9c846";
+  else if (bmi >= 30) color = "#ef4444";
+  setTimeout(() => {
+    const needle = document.getElementById("bmiNeedle");
+    if (needle) needle.style.left = pct + "%";
+    const val = document.getElementById("bmiValue");
+    if (val) val.style.color = color;
+    const status = document.getElementById("bmiStatus");
+    if (status) status.style.color = color;
+  }, 400);
+})();
+
+/* ---- REGENERATE MEAL ---- */
+async function regenMeal(mealType, btnEl) {
+  const params   = document.getElementById("planParams");
+  const dietType = params.dataset.diet;
+  const goal     = params.dataset.goal;
+  const totalCal = parseFloat(params.dataset.cal);
+  const targets  = { breakfast: totalCal * 0.30, lunch: totalCal * 0.40, dinner: totalCal * 0.30 };
+  const card     = document.getElementById("card-" + mealType);
+
+  btnEl.disabled = true;
+  btnEl.innerHTML = '<span class="spin">🔄</span> Loading...';
+  card.classList.add("loading");
+
+  try {
+    const res  = await fetch("/regenerate_meal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ meal_type: mealType, calorie_target: targets[mealType], diet_type: dietType, goal: goal })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    card.querySelectorAll(".r-meal-item").forEach(el => el.remove());
+    data.meal.forEach(food => {
+      const div = document.createElement("div");
+      div.className = "r-meal-item";
+      div.innerHTML = `<span class="r-meal-name">${food.name}</span>
+        <div class="r-meal-meta">
+          <span class="r-meal-kcal">${food.calories} kcal</span>
+          <span class="r-meal-grams">${food.grams} g</span>
+        </div>`;
+      card.appendChild(div);
+    });
+
+    card.classList.remove("loading");
+    card.classList.add("updated");
+    setTimeout(() => card.classList.remove("updated"), 600);
+  } catch (err) {
+    card.classList.remove("loading");
+    alert("Could not regenerate meal. Try again.");
+  }
+  btnEl.disabled = false;
+  btnEl.innerHTML = "🔄 Regenerate";
+}
+
+/* ---- DOWNLOAD AS PDF ---- */
+function downloadPDF() {
+
+  // Read all data from hidden DOM elements (avoids Jinja-in-JS issues)
+  function txt(id) { return document.getElementById(id).innerText.trim(); }
+  function items(id) {
+    return [...document.querySelectorAll('#' + id + ' > div')].map(d => ({
+      name: d.dataset.name, cal: d.dataset.cal, g: d.dataset.g
+    }));
+  }
+  function exItems() {
+    return [...document.querySelectorAll('#pdf-exercises > div')].map(d => ({
+      emoji: d.dataset.emoji, name: d.dataset.name, dur: d.dataset.dur, desc: d.dataset.desc
+    }));
+  }
+
+  function mealRows(list) {
+    return list.map(f => `
+      <div class="pdf-meal-item">
+        <span class="pdf-item-name">${f.name}</span>
+        <div class="pdf-item-meta">
+          <div class="pdf-item-kcal">${f.cal} kcal</div>
+          <div class="pdf-item-g">${f.g} g</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function exCards(list) {
+    return list.map(e => `
+      <div class="pdf-ex">
+        <div class="pdf-ex-icon">${e.emoji}</div>
+        <div class="pdf-ex-name">${e.name}</div>
+        <div class="pdf-ex-duration">${e.dur}</div>
+        <div class="pdf-ex-desc">${e.desc}</div>
+      </div>`).join('');
+  }
+
+  const today = new Date().toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+
+  const html = `<!DOCTYPE html><html><head><title>NutriPlan AI Diet Plan</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#111;padding:36px 48px;font-size:13px;}
+    .pdf-header{text-align:center;border-bottom:3px solid #1e6b40;padding-bottom:18px;margin-bottom:24px;}
+    .pdf-logo{font-size:28px;font-weight:800;color:#1e6b40;letter-spacing:-1px;}
+    .pdf-sub{font-size:12px;color:#666;margin-top:4px;}
+    .pdf-date{font-size:11px;color:#999;margin-top:4px;}
+    .pdf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+    .pdf-stat{background:#f4faf6;border:1px solid #c8e6d0;border-radius:10px;padding:14px;text-align:center;}
+    .pdf-stat-label{font-size:10px;font-weight:700;color:#6aab82;text-transform:uppercase;letter-spacing:0.5px;}
+    .pdf-stat-value{font-size:24px;font-weight:800;color:#0f2318;margin:4px 0 2px;}
+    .pdf-stat-sub{font-size:10px;color:#888;}
+    .pdf-insight{background:#f0faf4;border-left:4px solid #43c97a;border-radius:8px;padding:12px 16px;margin-bottom:22px;font-size:13px;color:#1e4d2e;}
+    .pdf-insight strong{display:block;margin-bottom:3px;color:#1e6b40;}
+    .pdf-section{font-size:11px;font-weight:700;color:#6aab82;text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px;border-bottom:1px solid #e0f0e8;padding-bottom:4px;}
+    .pdf-meals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+    .pdf-meal{border:1px solid #ddeee4;border-radius:10px;padding:14px;background:#fafffe;}
+    .pdf-meal-title{font-size:14px;font-weight:700;color:#0f2318;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #eee;}
+    .pdf-meal-item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:12px;}
+    .pdf-meal-item:last-child{border-bottom:none;}
+    .pdf-item-name{color:#222;font-weight:500;}
+    .pdf-item-meta{text-align:right;}
+    .pdf-item-kcal{color:#1e7a45;font-weight:700;font-size:11px;}
+    .pdf-item-g{color:#999;font-size:10px;}
+    .pdf-total{background:#f0faf4;border:1px solid #c8e6d0;border-radius:10px;padding:12px 20px;display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:20px;}
+    .pdf-total-label{color:#666;font-weight:600;font-size:14px;}
+    .pdf-total-value{color:#1e6b40;font-weight:800;font-size:20px;}
+    .pdf-macros{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+    .pdf-macro{text-align:center;border:1px solid #ddeee4;border-radius:10px;padding:14px;background:#fafffe;}
+    .pdf-macro-icon{font-size:22px;margin-bottom:6px;}
+    .pdf-macro-label{font-size:10px;font-weight:700;color:#6aab82;text-transform:uppercase;letter-spacing:0.5px;}
+    .pdf-macro-value{font-size:22px;font-weight:800;color:#0f2318;margin:4px 0 2px;}
+    .pdf-macro-note{font-size:10px;color:#999;}
+    .pdf-water{background:#f0f8ff;border:1px solid #bde0f8;border-radius:10px;padding:14px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+    .pdf-water-icon{font-size:32px;}
+    .pdf-water-value{font-size:24px;font-weight:800;color:#0f2318;}
+    .pdf-water-sub{font-size:12px;color:#555;}
+    .pdf-water-tip{font-size:11px;color:#999;font-style:italic;}
+    .pdf-exercises{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+    .pdf-ex{text-align:center;border:1px solid #ddeee4;border-radius:10px;padding:12px 8px;background:#fafffe;}
+    .pdf-ex-icon{font-size:22px;margin-bottom:6px;}
+    .pdf-ex-name{font-size:11px;font-weight:700;color:#0f2318;margin-bottom:3px;}
+    .pdf-ex-duration{font-size:11px;font-weight:700;color:#1e7a45;margin-bottom:4px;}
+    .pdf-ex-desc{font-size:10px;color:#888;line-height:1.4;}
+    .pdf-footer{text-align:center;border-top:1px solid #e0f0e8;padding-top:14px;color:#999;font-size:11px;}
+    @media print{body{padding:20px 30px;}@page{margin:10mm;size:A4;}}
+
+/* ============================================================
+   RESULT PAGE ANIMATIONS
+   ============================================================ */
+
+/* --- Navbar slide down --- */
+.r-nav { animation: navSlide 0.5s ease both; }
+@keyframes navSlide {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Scroll reveal base --- */
+.sr {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.sr.from-left  { transform: translateX(-36px); }
+.sr.from-right { transform: translateX(36px); }
+.sr.scale      { transform: scale(0.93); }
+.sr.visible    { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+
+/* --- Staggered delays for grids --- */
+.sr-d1 { transition-delay: 0s; }
+.sr-d2 { transition-delay: 0.1s; }
+.sr-d3 { transition-delay: 0.2s; }
+.sr-d4 { transition-delay: 0.3s; }
+
+/* --- Stat card hover glow --- */
+.r-stat-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-stat-card:hover {
+  transform: translateY(-6px) scale(1.02) !important;
+  box-shadow: 0 12px 32px rgba(67,201,122,0.15);
+}
+
+/* --- Meal card hover glow border --- */
+.r-meal-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-meal-card:nth-child(1):hover { box-shadow: 0 16px 40px rgba(249,115,22,0.2); }
+.r-meal-card:nth-child(2):hover { box-shadow: 0 16px 40px rgba(139,92,246,0.2); }
+.r-meal-card:nth-child(3):hover { box-shadow: 0 16px 40px rgba(59,130,246,0.2); }
+
+/* --- Meal item hover highlight --- */
+.r-meal-item {
+  transition: background 0.2s ease, padding-left 0.2s ease;
+  border-radius: 6px;
+}
+.r-meal-item:hover {
+  background: rgba(255,255,255,0.05);
+  padding-left: 6px;
+}
+
+/* --- Macro card hover glow --- */
+.r-macro-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-macro-card.protein:hover { box-shadow: 0 12px 32px rgba(239,68,68,0.2); }
+.r-macro-card.carbs:hover   { box-shadow: 0 12px 32px rgba(245,158,11,0.2); }
+.r-macro-card.fat:hover     { box-shadow: 0 12px 32px rgba(16,185,129,0.2); }
+
+/* --- Exercise card hover glow --- */
+.r-ex-card {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-ex-card:nth-child(1):hover { box-shadow: 0 12px 28px rgba(249,115,22,0.2); }
+.r-ex-card:nth-child(2):hover { box-shadow: 0 12px 28px rgba(139,92,246,0.2); }
+.r-ex-card:nth-child(3):hover { box-shadow: 0 12px 28px rgba(56,189,248,0.2); }
+.r-ex-card:nth-child(4):hover { box-shadow: 0 12px 28px rgba(67,201,122,0.2); }
+
+/* --- Water card hover --- */
+.r-water {
+  transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease !important;
+}
+.r-water:hover { box-shadow: 0 12px 32px rgba(56,189,248,0.2); }
+
+/* --- Total banner pulse on load --- */
+.r-total-banner {
+  animation: fadeUp 0.5s ease 0.25s both;
+}
+
+/* --- Insight bar slide in --- */
+.r-insight {
+  animation: slideFromLeft 0.6s ease 0.15s both;
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* --- Section labels slide in --- */
+.r-section-label {
+  animation: fadeUp 0.4s ease both;
+}
+
+/* --- Download button bounce --- */
+.r-download-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.r-download-btn:active { transform: scale(0.96) !important; }
+
+/* --- Regen button hover --- */
+.r-regen-btn:hover {
+  background: rgba(67,201,122,0.2) !important;
+  border-color: rgba(67,201,122,0.4) !important;
+  color: var(--green) !important;
+}
+
+
+
+
+/* ---- GOAL vs BMI WARNING ---- */
+.r-goal-warning {
+  background: rgba(249,200,70,0.08);
+  border: 1px solid rgba(249,200,70,0.35);
+  border-left: 4px solid #f9c846;
+  border-radius: 14px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  animation: slideFromLeft 0.6s ease 0.2s both;
+}
+
+.r-goal-warning-icon { font-size: 22px; flex-shrink: 0; }
+.r-goal-warning-text strong {
+  display: block; font-size: 13px; font-weight: 700;
+  color: #f9c846; margin-bottom: 3px;
+}
+.r-goal-warning-text p { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+/* ---- CALORIE PROGRESS BAR ---- */
+.r-cal-progress {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.5s ease 0.28s both;
+}
+
+.r-cal-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.r-cal-progress-title {
+  font-size: 13px; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px;
+}
+
+.r-cal-progress-nums {
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7);
+}
+
+.r-cal-progress-nums span { color: var(--green); font-weight: 800; }
+
+.r-cal-bar-track {
+  width: 100%; height: 12px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+}
+
+.r-cal-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, #1e6b40, #43c97a);
+  width: 0%;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+
+.r-cal-bar-fill::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 40px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25));
+  border-radius: 100px;
+}
+
+.r-cal-progress-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.r-cal-pct {
+  font-size: 13px; font-weight: 700;
+  color: var(--green);
+}
+
+
+/* ---- PLAN TOGGLE ---- */
+.r-plan-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 28px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+  animation: fadeUp 0.5s ease 0.05s both;
+}
+
+.r-toggle-btn {
+  padding: 9px 24px;
+  border-radius: 9px;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.r-toggle-btn.active {
+  background: var(--green-dark);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(67,201,122,0.3);
+}
+
+.r-toggle-btn:hover:not(.active) {
+  color: var(--white);
+  background: rgba(255,255,255,0.05);
+}
+
+/* ---- WEEKLY TABLE ---- */
+.r-weekly { display: none; margin-bottom: 32px; animation: fadeUp 0.4s ease both; }
+.r-weekly.visible { display: block; }
+
+.r-weekly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.r-weekly-table th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.r-weekly-table td {
+  padding: 14px;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+
+.r-weekly-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+.r-weekly-table tr:last-child td { border-bottom: none; }
+
+.r-day-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--green);
+  white-space: nowrap;
+  min-width: 90px;
+}
+
+.r-week-meal { margin-bottom: 4px; }
+.r-week-food { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.85); }
+.r-week-kcal { font-size: 11px; color: var(--green); margin-left: 6px; font-weight: 600; }
+.r-week-grams { font-size: 10px; color: var(--text-muted); margin-left: 4px; }
+
+.r-week-total {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-pale);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.r-meal-head {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+}
+
+/* day row color accents */
+.r-weekly-table tbody tr:nth-child(1) .r-day-label { color: #f97316; }
+.r-weekly-table tbody tr:nth-child(2) .r-day-label { color: #8b5cf6; }
+.r-weekly-table tbody tr:nth-child(3) .r-day-label { color: #38bdf8; }
+.r-weekly-table tbody tr:nth-child(4) .r-day-label { color: #43c97a; }
+.r-weekly-table tbody tr:nth-child(5) .r-day-label { color: #f9c846; }
+.r-weekly-table tbody tr:nth-child(6) .r-day-label { color: #ef4444; }
+.r-weekly-table tbody tr:nth-child(7) .r-day-label { color: #a78bfa; }
+
+
+/* ---- WEEKLY REGEN BUTTON ---- */
+.r-week-regen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(67,201,122,0.08);
+  border: 1px solid rgba(67,201,122,0.2);
+  border-radius: 100px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-pale);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.2s, transform 0.2s;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.r-week-regen:hover {
+  background: rgba(67,201,122,0.18);
+  transform: scale(1.05);
+}
+
+.r-week-regen:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.r-day-cell { vertical-align: top; }
+.r-day-info { display: flex; flex-direction: column; gap: 6px; }
+
+
+/* ---- WEEKLY ROW STAGGER ---- */
+.r-weekly-table tbody tr {
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.r-weekly-table tbody tr.row-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+  </style></head><body>
+  <div class="pdf-header">
+    <div class="pdf-logo">🥗 NutriPlan AI</div>
+    <div class="pdf-sub">AI-Powered Personalized Indian Diet Planner</div>
+    <div class="pdf-date">Generated on ${today}</div>
+  </div>
+  <div class="pdf-stats">
+    <div class="pdf-stat"><div class="pdf-stat-label">BMI</div><div class="pdf-stat-value">${txt('pdf-bmi')}</div><div class="pdf-stat-sub">Body Mass Index</div></div>
+    <div class="pdf-stat"><div class="pdf-stat-label">Status</div><div class="pdf-stat-value" style="font-size:18px;">${txt('pdf-status')}</div><div class="pdf-stat-sub">Weight Category</div></div>
+    <div class="pdf-stat"><div class="pdf-stat-label">Daily Calories</div><div class="pdf-stat-value">${txt('pdf-calories')}</div><div class="pdf-stat-sub">kcal / day</div></div>
+  </div>
+  <div class="pdf-insight"><strong>💡 Health Insight</strong>${txt('pdf-advice')}</div>
+  <div class="pdf-section">🍽 Your Meal Plan</div>
+  <div class="pdf-meals">
+    <div class="pdf-meal"><div class="pdf-meal-title">🍳 Breakfast</div>${mealRows(items('pdf-breakfast'))}</div>
+    <div class="pdf-meal"><div class="pdf-meal-title">🍛 Lunch</div>${mealRows(items('pdf-lunch'))}</div>
+    <div class="pdf-meal"><div class="pdf-meal-title">🌙 Dinner</div>${mealRows(items('pdf-dinner'))}</div>
+  </div>
+  <div class="pdf-total"><span class="pdf-total-label">Total Calories From Plan</span><span class="pdf-total-value">${txt('pdf-total')} kcal</span></div>
+  <div class="pdf-section">📊 Macronutrient Breakdown</div>
+  <div class="pdf-macros">
+    <div class="pdf-macro"><div class="pdf-macro-icon">🥩</div><div class="pdf-macro-label">Protein</div><div class="pdf-macro-value">${txt('pdf-protein')} g</div><div class="pdf-macro-note">Muscle & Repair</div></div>
+    <div class="pdf-macro"><div class="pdf-macro-icon">🌾</div><div class="pdf-macro-label">Carbohydrates</div><div class="pdf-macro-value">${txt('pdf-carbs')} g</div><div class="pdf-macro-note">Energy Source</div></div>
+    <div class="pdf-macro"><div class="pdf-macro-icon">🥑</div><div class="pdf-macro-label">Fats</div><div class="pdf-macro-value">${txt('pdf-fat')} g</div><div class="pdf-macro-note">Hormones & Brain</div></div>
+  </div>
+  <div class="pdf-section">💧 Hydration</div>
+  <div class="pdf-water">
+    <div class="pdf-water-icon">💧</div>
+    <div><div class="pdf-water-value">${txt('pdf-water-l')} L</div><div class="pdf-water-sub">≈ ${txt('pdf-water-g')} glasses per day</div><div class="pdf-water-tip">Sip consistently — don't wait until you're thirsty</div></div>
+  </div>
+  <div class="pdf-section">🏃 Recommended Exercises</div>
+  <div class="pdf-exercises">${exCards(exItems())}</div>
+  <div class="pdf-footer"><strong style="color:#1e6b40;">NutriPlan AI</strong> &nbsp;•&nbsp; AI-Powered Personalized Diet Planner &nbsp;•&nbsp; BCA ML Project 2026</div>
+  <script>window.onload=function(){window.print();};<\/script>
+  </body></html>`;
+
+  const win = window.open("", "_blank", "width=900,height=1000");
+  win.document.write(html);
+  win.document.close();
+}
+
+
+/* ---- SCROLL REVEAL ---- */
+const srObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("visible");
+      srObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".sr").forEach(el => srObserver.observe(el));
+
+
+
+/* ---- MACRO VALUE COUNT UP ---- */
+function countUp(el, target, suffix = "") {
+  let start = 0;
+  const num = parseFloat(target);
+  const duration = 1200;
+  const steps = 40;
+  const inc = num / steps;
+  let current = 0;
+  const timer = setInterval(() => {
+    current += inc;
+    if (current >= num) { current = num; clearInterval(timer); }
+    el.textContent = current.toFixed(1) + suffix;
+  }, duration / steps);
+}
+
+// Observe macro values and trigger count-up when visible
+document.querySelectorAll(".r-macro-value").forEach(el => {
+  const original = el.textContent.trim();
+  const numMatch = original.match(/([\d.]+)/);
+  if (!numMatch) return;
+  const suffix = original.replace(numMatch[0], "").trim();
+  el.textContent = "0" + (suffix ? " " + suffix : "");
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        countUp(el, numMatch[0], suffix ? " " + suffix : "");
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  obs.observe(el);
+});
+
+
+/* ---- CALORIE PROGRESS BAR ---- */
+(function() {
+  const total   = {{ data.total }};
+  const target  = {{ data.calories }};
+  const pct     = Math.min(Math.round((total / target) * 100), 100);
+
+  const fill    = document.getElementById("calBarFill");
+  const pctEl   = document.getElementById("calPct");
+
+  if (!fill || !pctEl) return;
+
+  // Color based on coverage
+  let color = "linear-gradient(90deg, #1e6b40, #43c97a)"; // good (>85%)
+  if (pct < 70)      color = "linear-gradient(90deg, #b45309, #f59e0b)"; // low
+  else if (pct < 85) color = "linear-gradient(90deg, #1d4ed8, #38bdf8)"; // ok
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        // animate bar width
+        setTimeout(() => {
+          fill.style.width = pct + "%";
+          fill.style.background = color;
+        }, 200);
+
+        // animate percentage text count up
+        let count = 0;
+        const timer = setInterval(() => {
+          count += 2;
+          if (count >= pct) { count = pct; clearInterval(timer); }
+          pctEl.textContent = count + "%";
+          // update color of pct text
+          if (count < 70)      pctEl.style.color = "#f59e0b";
+          else if (count < 85) pctEl.style.color = "#38bdf8";
+          else                 pctEl.style.color = "var(--green)";
+        }, 20);
+
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  obs.observe(fill.closest(".r-cal-progress"));
+})();
+
+
+/* ---- PLAN TOGGLE ---- */
+function switchPlan(type) {
+  const daily            = document.getElementById("dailyMeals");
+  const dailyLabel       = document.getElementById("dailyMealLabel");
+  const weekly           = document.getElementById("weeklySection");
+  const btnD             = document.getElementById("btnDaily");
+  const btnW             = document.getElementById("btnWeekly");
+  const dailyTotal       = document.getElementById("dailyTotalBanner");
+  const weeklyTotal      = document.getElementById("weeklyTotalBanner");
+  const calProgress      = document.getElementById("dailyCalProgress");
+
+  if (type === "weekly") {
+    daily.style.display      = "none";
+    dailyLabel.style.display = "none";
+    weekly.classList.add("visible");
+    btnD.classList.remove("active");
+    btnW.classList.add("active");
+    if (dailyTotal)  dailyTotal.style.display  = "none";
+    if (weeklyTotal) weeklyTotal.style.display = "flex";
+    if (calProgress) calProgress.style.display = "none";
+    const wkProgress = document.getElementById("weeklyCalProgress");
+    if (wkProgress) wkProgress.style.display = "";
+    updateWeeklyStats();
+    // stagger rows in one by one
+    const tRows = document.querySelectorAll(".r-weekly-table tbody tr");
+    tRows.forEach(r => r.classList.remove("row-visible"));
+    tRows.forEach((r, i) => {
+      setTimeout(() => r.classList.add("row-visible"), 100 + i * 120);
+    });
+
+    // show + animate weekly progress bar
+    const weeklyBar = document.getElementById("weeklyCalProgress");
+    if (weeklyBar) {
+      weeklyBar.style.display = "block";
+      const target  = {{ data.calories }};
+      const pct     = Math.min(Math.round((avg / target) * 100), 100);
+      const fill    = document.getElementById("weeklyCalBarFill");
+      const pctEl   = document.getElementById("weeklyCalPct");
+      const avgLbl  = document.getElementById("weeklyAvgLabel");
+      if (avgLbl) avgLbl.textContent = avg.toLocaleString() + " kcal/day";
+
+      let color = "linear-gradient(90deg, #1e6b40, #43c97a)";
+      if (pct < 70)      color = "linear-gradient(90deg, #b45309, #f59e0b)";
+      else if (pct < 85) color = "linear-gradient(90deg, #1d4ed8, #38bdf8)";
+
+      setTimeout(() => {
+        if (fill) { fill.style.width = pct + "%"; fill.style.background = color; }
+        let count = 0;
+        const timer = setInterval(() => {
+          count += 2;
+          if (count >= pct) { count = pct; clearInterval(timer); }
+          if (pctEl) {
+            pctEl.textContent = count + "%";
+            pctEl.style.color = pct < 70 ? "#f59e0b" : pct < 85 ? "#38bdf8" : "var(--green)";
+          }
+        }, 20);
+      }, 200);
+    }
+
+  } else {
+    daily.style.display      = "";
+    dailyLabel.style.display = "";
+    weekly.classList.remove("visible");
+    btnD.classList.add("active");
+    btnW.classList.remove("active");
+    if (dailyTotal)  dailyTotal.style.display  = "";
+    if (weeklyTotal) weeklyTotal.style.display = "none";
+    if (calProgress) calProgress.style.display = "";
+    const wkProg = document.getElementById("weeklyCalProgress");
+    if (wkProg) wkProg.style.display = "none";
+    // reset row visibility so animation replays next time
+    document.querySelectorAll(".r-weekly-table tbody tr").forEach(r => r.classList.remove("row-visible"));
+    const weeklyBar2 = document.getElementById("weeklyCalProgress");
+    if (weeklyBar2) weeklyBar2.style.display = "none";
+  }
+}
+
+// Always start on daily view
+
+
+/* ---- DAY REGEN MODAL ---- */
+const dayNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const dayColors = ["#f97316","#8b5cf6","#38bdf8","#43c97a","#f9c846","#ef4444","#a78bfa"];
+
+function openRegenModal() {
+  const modal   = document.getElementById("regenModal");
+  const trigger = document.getElementById("redoDayBtn");
+  const btnWrap = document.getElementById("dayButtons");
+  btnWrap.innerHTML = "";
+
+  // Toggle
+  if (modal.style.display === "block") {
+    closeRegenModal(); return;
+  }
+
+  dayNames.forEach((day, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = day;
+    btn.style.cssText = `
+      padding:9px 12px;border-radius:9px;
+      border:1px solid ${dayColors[i]}44;
+      background:${dayColors[i]}15;
+      color:${dayColors[i]};
+      font-family:var(--font);font-size:12px;font-weight:700;
+      cursor:pointer;transition:background 0.2s,transform 0.2s;text-align:center;
+    `;
+    btn.onmouseover = () => { btn.style.background = dayColors[i] + "30"; btn.style.transform = "scale(1.04)"; };
+    btn.onmouseout  = () => { btn.style.background = dayColors[i] + "15"; btn.style.transform = "scale(1)"; };
+    btn.onclick     = () => { closeRegenModal(); regenDay(i + 1, day); };
+    btnWrap.appendChild(btn);
+  });
+
+  // Position popover near the trigger button
+  const rect = trigger.getBoundingClientRect();
+  const scrollY = window.scrollY || document.documentElement.scrollTop;
+  modal.style.display = "block";
+  modal.style.top  = (rect.bottom + scrollY + 8) + "px";
+  modal.style.right = "40px";
+  modal.style.left  = "auto";
+}
+
+function closeRegenModal() {
+  document.getElementById("regenModal").style.display = "none";
+}
+
+// close on outside click
+document.addEventListener("click", e => {
+  const modal   = document.getElementById("regenModal");
+  const trigger = document.getElementById("redoDayBtn");
+  if (modal.style.display === "block" &&
+      !modal.contains(e.target) &&
+      e.target !== trigger) {
+    closeRegenModal();
+  }
+});
+
+/* ---- REGENERATE FULL DAY (WEEKLY) ---- */
+async function regenDay(rowIndex, dayName) {
+  const btnEl = document.getElementById("redoDayBtn");
+  const params    = document.getElementById("planParams");
+  const dietType  = params.dataset.diet;
+  const goal      = params.dataset.goal;
+  const totalCal  = parseFloat(params.dataset.cal);
+  const bTarget   = totalCal * 0.30;
+  const lTarget   = totalCal * 0.40;
+  const dTarget   = totalCal * 0.30;
+
+  const row = document.getElementById("week-row-" + rowIndex);
+  if (!row) return;
+
+  if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '<span class="spin">🔄</span> Loading...'; }
+  row.style.opacity = "0.4";
+
+  try {
+    // fetch all 3 meals in parallel
+    const [bRes, lRes, dRes] = await Promise.all([
+      fetch("/regenerate_meal", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({meal_type:"breakfast", calorie_target:bTarget, diet_type:dietType, goal}) }),
+      fetch("/regenerate_meal", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({meal_type:"lunch",     calorie_target:lTarget, diet_type:dietType, goal}) }),
+      fetch("/regenerate_meal", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({meal_type:"dinner",    calorie_target:dTarget, diet_type:dietType, goal}) }),
+    ]);
+
+    const bData = await bRes.json();
+    const lData = await lRes.json();
+    const dData = await dRes.json();
+
+    if (bData.error || lData.error || dData.error) throw new Error("Regen failed");
+
+    // Helper to build meal cell HTML
+    function mealHtml(foods) {
+      return foods.map(f =>
+        `<div class="r-week-meal">
+          <span class="r-week-food">${f.name}</span>
+          <span class="r-week-kcal">${f.calories} kcal</span>
+          <span class="r-week-grams">(${f.grams}g)</span>
+        </div>`
+      ).join("");
+    }
+
+    // Update the 3 meal cells (columns 2,3,4)
+    const cells = row.querySelectorAll("td");
+    cells[1].innerHTML = mealHtml(bData.meal);
+    cells[2].innerHTML = mealHtml(lData.meal);
+    cells[3].innerHTML = mealHtml(dData.meal);
+
+    // Recalculate day total
+    const allFoods = [...bData.meal, ...lData.meal, ...dData.meal];
+    const newTotal = allFoods.reduce((sum, f) => sum + parseFloat(f.calories), 0);
+    cells[4].innerHTML = `<div class="r-week-total">${newTotal.toFixed(1)} kcal</div>`;
+
+    // Flash green
+    row.style.transition = "opacity 0.3s, box-shadow 0.3s";
+    row.style.opacity    = "1";
+    row.style.boxShadow  = "0 0 0 2px rgba(67,201,122,0.4)";
+    setTimeout(() => row.style.boxShadow = "", 800);
+
+    // Update weekly totals banner + progress bar
+    const rows2 = document.querySelectorAll(".r-weekly-table tbody tr");
+    let weekTotal = 0;
+    rows2.forEach(r => {
+      const c = r.querySelector(".r-week-total");
+      if (c) weekTotal += parseFloat(c.textContent) || 0;
+    });
+    const avg = Math.round(weekTotal / 7);
+    const avgEl   = document.getElementById("weeklyAvgCal");
+    const totalEl = document.getElementById("weeklyTotalCal");
+    if (avgEl)   avgEl.textContent   = avg.toLocaleString() + " kcal/day";
+    if (totalEl) totalEl.textContent = Math.round(weekTotal).toLocaleString() + " kcal";
+
+    // refresh weekly progress bar
+    const target2 = {{ data.calories }};
+    const pct2    = Math.min(Math.round((avg / target2) * 100), 100);
+    const fill2   = document.getElementById("weeklyCalBarFill");
+    const pctEl2  = document.getElementById("weeklyCalPct");
+    const avgLbl2 = document.getElementById("weeklyAvgLabel");
+    let color2 = "linear-gradient(90deg, #1e6b40, #43c97a)";
+    if (pct2 < 70)      color2 = "linear-gradient(90deg, #b45309, #f59e0b)";
+    else if (pct2 < 85) color2 = "linear-gradient(90deg, #1d4ed8, #38bdf8)";
+    if (fill2)   { fill2.style.width = pct2 + "%"; fill2.style.background = color2; }
+    if (pctEl2)  { pctEl2.textContent = pct2 + "%"; pctEl2.style.color = pct2 < 70 ? "#f59e0b" : pct2 < 85 ? "#38bdf8" : "var(--green)"; }
+    if (avgLbl2) avgLbl2.textContent = avg.toLocaleString() + " kcal/day";
+
+  } catch(err) {
+    row.style.opacity = "1";
+    alert("Could not regenerate " + dayName + ". Try again.");
+  }
+
+  if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = "🔄 Redo a Day"; }
+}
+
+
+/* ---- UPDATE WEEKLY STATS + PROGRESS BAR ---- */
+function updateWeeklyStats() {
+  const rows = document.querySelectorAll(".r-weekly-table tbody tr");
+  let weekTotal = 0;
+  rows.forEach(r => {
+    const c = r.querySelector(".r-week-total");
+    if (c) weekTotal += parseFloat(c.textContent) || 0;
+  });
+  const avg    = Math.round(weekTotal / 7);
+  const target = {{ data.calories }};
+  const pct    = Math.min(Math.round((avg / target) * 100), 100);
+
+  // update banner
+  const avgEl   = document.getElementById("weeklyAvgCal");
+  const totalEl = document.getElementById("weeklyTotalCal");
+  if (avgEl)   avgEl.textContent   = avg.toLocaleString() + " kcal/day";
+  if (totalEl) totalEl.textContent = Math.round(weekTotal).toLocaleString() + " kcal";
+
+  // update avg label in progress footer
+  const avgLabel = document.getElementById("weeklyAvgLabel");
+  if (avgLabel) avgLabel.textContent = avg.toLocaleString() + " kcal";
+
+  // update progress bar
+  const fill  = document.getElementById("weeklyCalBarFill");
+  const pctEl = document.getElementById("weeklyCalPct");
+  if (!fill || !pctEl) return;
+
+  let color = "linear-gradient(90deg, #1e6b40, #43c97a)";
+  if (pct < 70)      color = "linear-gradient(90deg, #b45309, #f59e0b)";
+  else if (pct < 85) color = "linear-gradient(90deg, #1d4ed8, #38bdf8)";
+
+  // animate bar fill
+  fill.style.width      = "0%";
+  fill.style.background = color;
+  setTimeout(() => { fill.style.width = pct + "%"; }, 50);
+
+  // animate percentage count up
+  let count = 0;
+  const timer = setInterval(() => {
+    count += 2;
+    if (count >= pct) { count = pct; clearInterval(timer); }
+    pctEl.textContent  = count + "%";
+    pctEl.style.color  = count < 70 ? "#f59e0b" : count < 85 ? "#38bdf8" : "var(--green)";
+  }, 20);
+}
+
+</script>
+</body>
+</html>

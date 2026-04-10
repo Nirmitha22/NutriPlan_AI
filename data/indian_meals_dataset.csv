@@ -1,0 +1,155 @@
+Food,Calories,Protein,Carbs,Fat,Type,Meal
+Idli,58,2,12,0.4,veg,breakfast
+Dosa,168,4,30,3,veg,breakfast
+Plain Dosa,150,4,28,3,veg,breakfast
+Masala Dosa,220,6,35,7,veg,breakfast
+Poha,180,4,32,3,veg,breakfast
+Vegetable Poha,190,5,34,3,veg,breakfast
+Upma,200,5,32,5,veg,breakfast
+Vegetable Upma,210,6,34,5,veg,breakfast
+Oats Porridge,150,6,27,3,veg,breakfast
+Rava Idli,180,6,30,4,veg,breakfast
+Puttu,170,4,35,2,veg,breakfast
+Chapati,120,3,20,3,veg,breakfast
+Aloo Paratha,280,6,38,11,veg,breakfast
+Paneer Paratha,320,14,36,14,veg,breakfast
+Gobi Paratha,260,6,36,10,veg,breakfast
+Methi Paratha,240,7,34,9,veg,breakfast
+Uttapam,200,6,30,6,veg,breakfast
+Vegetable Uttapam,220,7,32,7,veg,breakfast
+Dhokla,160,6,28,3,veg,breakfast
+Besan Chilla,180,9,22,6,veg,breakfast
+Moong Dal Chilla,170,10,20,5,veg,breakfast
+Vermicelli Upma,210,5,35,5,veg,breakfast
+Banana Pancake,190,5,33,5,veg,breakfast
+Peanut Butter Toast,220,8,24,10,veg,breakfast
+Pesarattu,180,9,28,4,veg,breakfast
+Appam,170,4,32,3,veg,breakfast
+Idli Sambar,180,7,30,3,veg,breakfast
+Bread Upma,190,5,30,6,veg,breakfast
+Sabudana Khichdi,250,4,42,7,veg,breakfast
+Cornflakes Milk,180,7,32,3,veg,breakfast
+Muesli Milk,220,8,36,5,veg,breakfast
+Sprouts Salad,120,9,15,2,veg,breakfast
+Fruit Bowl,110,2,26,0.5,veg,breakfast
+Dahi Paratha,270,10,34,10,veg,breakfast
+Sattu Drink,180,10,28,3,veg,breakfast
+Thepla,200,6,28,7,veg,breakfast
+Misal Pav,280,12,38,8,veg,breakfast
+Boiled Egg,78,6,1,5,nonveg,breakfast
+Omelette,154,11,1,11,nonveg,breakfast
+Egg Bhurji,180,12,3,13,nonveg,breakfast
+Egg Paratha,300,13,36,12,nonveg,breakfast
+Chicken Sandwich,280,18,28,10,nonveg,breakfast
+Egg Dosa,210,10,30,7,nonveg,breakfast
+Egg White Omelette,120,14,1,6,nonveg,breakfast
+Boiled Eggs Salad,160,14,4,9,nonveg,breakfast
+Chicken Poha,220,14,30,5,nonveg,breakfast
+Plain Rice,130,2,28,0.3,veg,lunch
+Brown Rice,111,3,23,1,veg,lunch
+Jeera Rice,170,4,30,5,veg,lunch
+Vegetable Pulao,220,5,38,6,veg,lunch
+Peas Pulao,210,6,36,6,veg,lunch
+Chapati,120,3,20,3,veg,lunch
+Roti,110,3,19,3,veg,lunch
+Dal Tadka,180,9,20,7,veg,lunch
+Moong Dal,150,10,22,3,veg,lunch
+Rajma Curry,210,11,28,5,veg,lunch
+Chole Curry,240,12,32,6,veg,lunch
+Sambar,120,6,15,3,veg,lunch
+Vegetable Curry,160,4,20,6,veg,lunch
+Aloo Gobi,150,4,22,5,veg,lunch
+Bhindi Sabzi,140,3,16,6,veg,lunch
+Cabbage Sabzi,120,3,15,4,veg,lunch
+Palak Paneer,265,18,6,20,veg,lunch
+Paneer Curry,280,18,8,22,veg,lunch
+Curd,98,5,4,4,veg,lunch
+Vegetable Raita,90,4,6,4,veg,lunch
+Dal Makhani,280,13,30,12,veg,lunch
+Kadai Paneer,290,19,10,21,veg,lunch
+Matar Paneer,270,17,18,16,veg,lunch
+Baingan Bharta,150,4,18,7,veg,lunch
+Aloo Matar,170,5,24,6,veg,lunch
+Pav Bhaji,280,7,40,10,veg,lunch
+Chole Bhature,420,14,58,16,veg,lunch
+Mixed Dal,160,10,22,4,veg,lunch
+Toor Dal,155,9,24,3,veg,lunch
+Masoor Dal,150,10,23,2,veg,lunch
+Lauki Sabzi,100,3,14,4,veg,lunch
+Parwal Sabzi,110,3,15,4,veg,lunch
+Spinach Dal,165,11,22,4,veg,lunch
+Veg Biryani,260,7,42,8,veg,lunch
+Lemon Rice,200,4,36,5,veg,lunch
+Curd Rice,180,6,28,5,veg,lunch
+Tamarind Rice,210,4,38,5,veg,lunch
+Avial,140,4,18,6,veg,lunch
+Paneer Butter Masala,310,18,12,22,veg,lunch
+Shahi Paneer,320,19,10,24,veg,lunch
+Aloo Palak,160,5,22,6,veg,lunch
+Kootu,130,5,16,5,veg,lunch
+Rasam Rice,170,4,30,3,veg,lunch
+Sambar Rice,190,6,32,4,veg,lunch
+Chana Masala,220,11,30,6,veg,lunch
+Chicken Biryani,290,20,35,9,nonveg,lunch
+Egg Fried Rice,260,12,32,10,nonveg,lunch
+Chicken Fried Rice,290,18,35,11,nonveg,lunch
+Mutton Biryani,320,22,36,12,nonveg,lunch
+Chicken Curry,239,27,3,13,nonveg,lunch
+Butter Chicken,290,25,8,18,nonveg,lunch
+Fish Fry,220,24,5,11,nonveg,lunch
+Prawn Masala,240,23,6,13,nonveg,lunch
+Egg Rice,250,11,33,9,nonveg,lunch
+Hyderabadi Biryani,340,22,40,12,nonveg,lunch
+Mutton Curry,310,26,5,20,nonveg,lunch
+Fish Curry,210,25,4,10,nonveg,lunch
+Chicken Keema,270,24,6,16,nonveg,lunch
+Prawn Biryani,300,21,36,10,nonveg,lunch
+Chapati,120,3,20,3,veg,dinner
+Roti,110,3,19,3,veg,dinner
+Vegetable Sabzi,150,4,20,6,veg,dinner
+Paneer Bhurji,260,17,7,20,veg,dinner
+Mixed Vegetable Curry,170,5,18,7,veg,dinner
+Dal Fry,200,10,20,8,veg,dinner
+Khichdi,220,9,35,5,veg,dinner
+Palak Dal,170,11,20,5,veg,dinner
+Dal Makhani,280,13,30,12,veg,dinner
+Kadai Paneer,290,19,10,21,veg,dinner
+Paneer Tikka Masala,310,20,12,22,veg,dinner
+Baingan Bharta,150,4,18,7,veg,dinner
+Aloo Jeera,160,3,22,7,veg,dinner
+Methi Sabzi,130,5,14,6,veg,dinner
+Rajma,210,11,28,5,veg,dinner
+Chole,240,12,32,6,veg,dinner
+Vegetable Khichdi,200,7,32,5,veg,dinner
+Lauki Dal,140,8,18,4,veg,dinner
+Tofu Curry,180,12,8,10,veg,dinner
+Mushroom Masala,160,7,12,9,veg,dinner
+Sarson Ka Saag,180,8,16,10,veg,dinner
+Makki Ki Roti,150,3,28,3,veg,dinner
+Dal Baati,320,12,42,12,veg,dinner
+Shahi Paneer,320,19,10,24,veg,dinner
+Paneer Butter Masala,310,18,12,22,veg,dinner
+Aloo Palak,160,5,22,6,veg,dinner
+Chana Masala,220,11,30,6,veg,dinner
+Veg Handi,190,7,22,8,veg,dinner
+Appam Stew,210,6,32,6,veg,dinner
+Coconut Rice,220,4,38,6,veg,dinner
+Egg Curry,220,13,6,15,nonveg,dinner
+Chicken Curry,239,27,3,13,nonveg,dinner
+Chicken Masala,250,28,4,14,nonveg,dinner
+Grilled Chicken,220,30,0,8,nonveg,dinner
+Fish Curry,210,25,4,10,nonveg,dinner
+Grilled Fish,200,26,0,9,nonveg,dinner
+Prawn Curry,230,24,5,12,nonveg,dinner
+Butter Chicken,290,25,8,18,nonveg,dinner
+Mutton Curry,310,26,5,20,nonveg,dinner
+Chicken Tikka Masala,280,27,7,16,nonveg,dinner
+Keema Curry,300,25,6,19,nonveg,dinner
+Fish Masala,225,24,5,12,nonveg,dinner
+Prawn Masala,240,23,6,13,nonveg,dinner
+Fish Tikka,210,26,2,10,nonveg,dinner
+Chicken Rezala,260,24,6,15,nonveg,dinner
+Mutton Rogan Josh,330,28,6,22,nonveg,dinner
+Chicken Saag,250,26,5,14,nonveg,dinner
+Prawn Koliwada,270,22,8,16,nonveg,dinner
+Tandoori Chicken,220,28,3,9,nonveg,dinner
